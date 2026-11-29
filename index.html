@@ -178,6 +178,21 @@
 
   /* ---------- Page projet ---------- */
   .texte-projet { max-width: 72ch; }
+  .lignes-cartes { display: grid; gap: 12px; margin-top: 24px; }
+  .lignes-cartes > .carte { margin: 0; }
+  .carte-ligne { display: grid; grid-template-columns: 15rem minmax(0, 1fr); gap: 8px 32px; padding: 22px 24px; }
+  .carte-tete { display: flex; flex-direction: column; gap: 6px; }
+  .carte-num { font-size: 1.6rem; font-weight: 700; line-height: 1; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .carte-tete h2 { margin: 0; font-size: 1.05rem; }
+  .carte-corps p { margin: 0 0 10px; line-height: 1.65; }
+  .carte-corps p:last-child { margin-bottom: 0; }
+  .carte-corps .texte-projet { max-width: none; }
+  .carte-corps .leds-liste { max-width: none; }
+  .carte-corps .sous-titre { margin: 14px 0 4px; }
+  .onglet-num { margin-right: 6px; font-size: 0.75em; color: var(--doux); font-variant-numeric: tabular-nums; }
+  .projet .sous-onglets a[aria-current="page"] .onglet-num { color: var(--accent); }
+  .rubrique-num { margin-right: 8px; }
+  @media (max-width: 760px) { .carte-ligne { grid-template-columns: 1fr; } }
   .grille-cartes { display: grid; gap: 16px; margin-top: 16px; }
   .grille-cartes.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .grille-cartes > .carte { margin: 0; min-width: 0; }
@@ -1161,17 +1176,21 @@ function construireProjet() {
   const p = CONFIG.projet;
   const bloc = (titre, contenu) => `<section class="bloc"><h2 class="rubrique">${titre}</h2>${contenu}</section>`;
   const paragraphes = t => `<div class="texte-projet">${t.map(x => `<p>${x}</p>`).join("")}</div>`;
-  const carteTexte = (titre, contenu) => `<section class="carte carte-texte"><h2>${titre}</h2>${contenu}</section>`;
-  const sections = (liste, cols = 1) => `<div class="grille-cartes c${cols}">${liste.map(x =>
-      carteTexte(x.titre, paragraphes(x.texte))).join("")}</div>`;
+  const num = n => String(n).padStart(2, "0");
+  const carteTexte = (titre, contenu, n, extraTete = "") => `<section class="carte carte-ligne">`
+      + `<div class="carte-tete">${n ? `<span class="carte-num">${num(n)}</span>` : ""}<h2>${titre}</h2>${extraTete}</div>`
+      + `<div class="carte-corps">${contenu}</div></section>`;
+  const lignes = cartes => `<div class="lignes-cartes">${cartes.join("")}</div>`;
+  const sections = (liste, depart = 1) => lignes(liste.map((x, k) => carteTexte(x.titre, paragraphes(x.texte), depart + k)));
   const entete = (t, i) => `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${t}</h1><p class="intro">${i}</p></section>`;
 
   // Contexte
   const ligneP = m => `<li>${m.nom}${m.role ? ` <span>— ${m.role}</span>` : ""}</li>`;
+  const nCtx = p.contexte.length;
   const calendrier = carteTexte("Calendrier", `<ol class="liste-simple">${p.calendrier.map(e =>
-      `<li>${e.titre}${e.detail ? ` <span>— ${e.detail}</span>` : ""}</li>`).join("")}</ol>`);
+      `<li>${e.titre}${e.detail ? ` <span>— ${e.detail}</span>` : ""}</li>`).join("")}</ol>`, nCtx + 1);
   const equipe = carteTexte("L'équipe", `<ul class="liste-simple">${p.equipe.map(ligneP).join("")}</ul>`
-      + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : ""));
+      + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : ""), nCtx + 2);
   const liens = p.liens.length ? `<p class="liens-projet">${p.liens.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.texte} ↗</a>`).join("")}</p>` : "";
 
   // Avancement
@@ -1180,15 +1199,15 @@ function construireProjet() {
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.k - b.k);   // datées d'abord, plus récente en haut
   const dateLongue = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const avancement = entete(av.titre, av.intro)
-    + (av.prochaine ? `<section class="carte carte-texte carte-accent"><h2>Prochaine étape</h2>${paragraphes([av.prochaine])}</section>` : "")
-    + bloc("Étapes réalisées", `<div class="grille-cartes c2">${etapesTriees.map(e =>
-        `<article class="carte carte-texte">${e.date ? `<time class="date-etape" datetime="${e.date}">${dateLongue(e.date)}</time>` : ""}<h2>${e.titre}</h2><p>${e.texte}</p></article>`).join("")}</div>`);
+    + (av.prochaine ? lignes([`<section class="carte carte-ligne carte-accent"><div class="carte-tete"><span class="carte-num">${num(av.etapes.length + 1)}</span><h2>Prochaine étape</h2></div><div class="carte-corps">${paragraphes([av.prochaine])}</div></section>`]) : "")
+    + bloc("Étapes réalisées", lignes(etapesTriees.map((e, k) => carteTexte(e.titre, `<p>${e.texte}</p>`,
+        etapesTriees.length - k, e.date ? `<time class="date-etape" datetime="${e.date}">${dateLongue(e.date)}</time>` : ""))));
 
   // Le capteur : texte + légende des LED en simple liste
   const leds = `<ul class="leds-liste">${p.leds.map(l =>
       `<li><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><span>${l.nom.toLowerCase()} : ${l.sens.charAt(0).toLowerCase() + l.sens.slice(1)}</span></li>`).join("")}</ul>`;
-  const capteur = entete(p.capteur.titre, p.capteur.intro) + `<div class="grille-cartes c2">${p.capteur.sections.map(x =>
-      carteTexte(x.titre, paragraphes(x.texte) + (x.titre === "Les LED" ? leds : ""))).join("")}</div>`;
+  const capteur = entete(p.capteur.titre, p.capteur.intro) + lignes(p.capteur.sections.map((x, k) =>
+      carteTexte(x.titre, paragraphes(x.texte) + (x.titre === "Les LED" ? leds : ""), k + 1)));
 
   // Le code : texte + platformio.ini + main.cpp
   const c = p.code;
@@ -1197,23 +1216,24 @@ function construireProjet() {
         <button type="button" class="mini-btn" data-copier="${id}">Copier</button>
         <a class="mini-btn" href="${fichier}" download>Télécharger</a></div>
       <pre class="code" id="${id}" data-fichier="${fichier}"><code>Chargement…</code></pre></div>`;
-  const code = entete(c.titre, c.intro) + sections(c.sections, 2)
-    + bloc("Configuration du projet", visionneuse("code-ini", "platformio.ini", c.config, ""))
-    + bloc("Le programme complet", visionneuse("code-esp32", "main.cpp", c.fichier, c.version));
+  const nCode = c.sections.length;
+  const code = entete(c.titre, c.intro) + sections(c.sections)
+    + bloc(`<span class="rubrique-num">${num(nCode + 1)}</span>Configuration du projet`, visionneuse("code-ini", "platformio.ini", c.config, ""))
+    + bloc(`<span class="rubrique-num">${num(nCode + 2)}</span>Le programme complet`, visionneuse("code-esp32", "main.cpp", c.fichier, c.version));
 
   const enAttente = x => entete(x.titre, x.intro) + `<section class="carte carte-texte"><h2>À venir</h2>${paragraphes([x.aVenir])}</section>`;
 
   const contenus = {
-    contexte:   entete(p.titre, p.intro) + sections(p.contexte) + `<div class="grille-cartes c2">${calendrier}${equipe}</div>` + liens,
+    contexte:   entete(p.titre, p.intro) + lignes([...p.contexte.map((x, k) => carteTexte(x.titre, paragraphes(x.texte), k + 1)), calendrier, equipe]) + liens,
     avancement,
     capteur,
     code,
-    boitier:    entete(p.boitier.titre, p.boitier.intro) + sections(p.boitier.sections, 2),
+    boitier:    entete(p.boitier.titre, p.boitier.intro) + sections(p.boitier.sections),
     etalonnage: enAttente(p.etalonnage),
     resultats:  enAttente(p.resultats),
   };
-  const barre = `<nav class="sous-onglets" aria-label="Rubriques du projet">${p.onglets.map(o =>
-    `<a href="#projet/${o.id}" data-sous="${o.id}">${o.nom}</a>`).join("")}</nav>`;
+  const barre = `<nav class="sous-onglets" aria-label="Rubriques du projet">${p.onglets.map((o, i) =>
+    `<a href="#projet/${o.id}" data-sous="${o.id}"><span class="onglet-num">${num(i + 1)}</span>${o.nom}</a>`).join("")}</nav>`;
   document.getElementById("vue-projet").innerHTML = barre + p.onglets.map(o =>
     `<div class="panneau" id="panneau-${o.id}" hidden>${contenus[o.id] || ""}</div>`).join("");
 }
