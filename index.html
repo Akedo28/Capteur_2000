@@ -178,6 +178,18 @@
 
   /* ---------- Page projet ---------- */
   .texte-projet { max-width: 72ch; }
+  .grille-cartes { display: grid; gap: 16px; margin-top: 16px; }
+  .grille-cartes.c2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .grille-cartes > .carte { margin: 0; min-width: 0; }
+  .panneau > .grille-cartes:first-of-type, .panneau > .intro-projet + .carte { margin-top: 24px; }
+  .carte-texte { padding: 20px 22px; }
+  .carte-texte h2 { margin: 0 0 10px; font-size: 1.05rem; }
+  .carte-texte .texte-projet { max-width: none; }
+  .carte-texte p { margin: 0 0 10px; line-height: 1.65; }
+  .carte-texte p:last-child { margin-bottom: 0; }
+  .carte-accent { border-left: 4px solid var(--accent); }
+  .date-etape { display: block; margin-bottom: 4px; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+  @media (max-width: 760px) { .grille-cartes.c2 { grid-template-columns: 1fr; } }
   .journal { max-width: 72ch; }
   .journal article { padding: 16px 0 16px 18px; border-left: 3px solid var(--accent-fond); }
   .journal article + article { margin-top: 6px; }
@@ -1149,15 +1161,17 @@ function construireProjet() {
   const p = CONFIG.projet;
   const bloc = (titre, contenu) => `<section class="bloc"><h2 class="rubrique">${titre}</h2>${contenu}</section>`;
   const paragraphes = t => `<div class="texte-projet">${t.map(x => `<p>${x}</p>`).join("")}</div>`;
-  const sections = liste => liste.map(x => bloc(x.titre, paragraphes(x.texte))).join("");
+  const carteTexte = (titre, contenu) => `<section class="carte carte-texte"><h2>${titre}</h2>${contenu}</section>`;
+  const sections = (liste, cols = 1) => `<div class="grille-cartes c${cols}">${liste.map(x =>
+      carteTexte(x.titre, paragraphes(x.texte))).join("")}</div>`;
   const entete = (t, i) => `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${t}</h1><p class="intro">${i}</p></section>`;
 
   // Contexte
   const ligneP = m => `<li>${m.nom}${m.role ? ` <span>— ${m.role}</span>` : ""}</li>`;
-  const calendrier = bloc("Calendrier", `<div class="texte-projet"><ol class="liste-simple">${p.calendrier.map(e =>
-      `<li>${e.titre}${e.detail ? ` <span>— ${e.detail}</span>` : ""}</li>`).join("")}</ol></div>`);
-  const equipe = bloc("L'équipe", `<div class="texte-projet"><ul class="liste-simple">${p.equipe.map(ligneP).join("")}</ul>`
-      + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : "") + `</div>`);
+  const calendrier = carteTexte("Calendrier", `<ol class="liste-simple">${p.calendrier.map(e =>
+      `<li>${e.titre}${e.detail ? ` <span>— ${e.detail}</span>` : ""}</li>`).join("")}</ol>`);
+  const equipe = carteTexte("L'équipe", `<ul class="liste-simple">${p.equipe.map(ligneP).join("")}</ul>`
+      + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : ""));
   const liens = p.liens.length ? `<p class="liens-projet">${p.liens.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.texte} ↗</a>`).join("")}</p>` : "";
 
   // Avancement
@@ -1166,15 +1180,15 @@ function construireProjet() {
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.k - b.k);   // datées d'abord, plus récente en haut
   const dateLongue = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const avancement = entete(av.titre, av.intro)
-    + (av.prochaine ? bloc("Prochaine étape", paragraphes([av.prochaine])) : "")
-    + bloc("Étapes réalisées", `<div class="journal">${etapesTriees.map(e =>
-        `<article>${e.date ? `<time datetime="${e.date}">${dateLongue(e.date)}</time>` : ""}<h3>${e.titre}</h3><p>${e.texte}</p></article>`).join("")}</div>`);
+    + (av.prochaine ? `<section class="carte carte-texte carte-accent"><h2>Prochaine étape</h2>${paragraphes([av.prochaine])}</section>` : "")
+    + bloc("Étapes réalisées", `<div class="grille-cartes c2">${etapesTriees.map(e =>
+        `<article class="carte carte-texte">${e.date ? `<time class="date-etape" datetime="${e.date}">${dateLongue(e.date)}</time>` : ""}<h2>${e.titre}</h2><p>${e.texte}</p></article>`).join("")}</div>`);
 
   // Le capteur : texte + légende des LED en simple liste
   const leds = `<ul class="leds-liste">${p.leds.map(l =>
       `<li><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><span>${l.nom.toLowerCase()} : ${l.sens.charAt(0).toLowerCase() + l.sens.slice(1)}</span></li>`).join("")}</ul>`;
-  const capteur = entete(p.capteur.titre, p.capteur.intro)
-    + p.capteur.sections.map(x => bloc(x.titre, paragraphes(x.texte) + (x.titre === "Les LED" ? leds : ""))).join("");
+  const capteur = entete(p.capteur.titre, p.capteur.intro) + `<div class="grille-cartes c2">${p.capteur.sections.map(x =>
+      carteTexte(x.titre, paragraphes(x.texte) + (x.titre === "Les LED" ? leds : ""))).join("")}</div>`;
 
   // Le code : texte + platformio.ini + main.cpp
   const c = p.code;
@@ -1183,18 +1197,18 @@ function construireProjet() {
         <button type="button" class="mini-btn" data-copier="${id}">Copier</button>
         <a class="mini-btn" href="${fichier}" download>Télécharger</a></div>
       <pre class="code" id="${id}" data-fichier="${fichier}"><code>Chargement…</code></pre></div>`;
-  const code = entete(c.titre, c.intro) + sections(c.sections)
+  const code = entete(c.titre, c.intro) + sections(c.sections, 2)
     + bloc("Configuration du projet", visionneuse("code-ini", "platformio.ini", c.config, ""))
     + bloc("Le programme complet", visionneuse("code-esp32", "main.cpp", c.fichier, c.version));
 
-  const enAttente = x => entete(x.titre, x.intro) + paragraphes([x.aVenir]);
+  const enAttente = x => entete(x.titre, x.intro) + `<section class="carte carte-texte"><h2>À venir</h2>${paragraphes([x.aVenir])}</section>`;
 
   const contenus = {
-    contexte:   entete(p.titre, p.intro) + sections(p.contexte) + calendrier + equipe + liens,
+    contexte:   entete(p.titre, p.intro) + sections(p.contexte) + `<div class="grille-cartes c2">${calendrier}${equipe}</div>` + liens,
     avancement,
     capteur,
     code,
-    boitier:    entete(p.boitier.titre, p.boitier.intro) + sections(p.boitier.sections),
+    boitier:    entete(p.boitier.titre, p.boitier.intro) + sections(p.boitier.sections, 2),
     etalonnage: enAttente(p.etalonnage),
     resultats:  enAttente(p.resultats),
   };
