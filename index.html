@@ -177,6 +177,15 @@
   .onglets a:focus-visible, .marque:focus-visible, .projet a:focus-visible, .partenaires a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* ---------- Page projet ---------- */
+  .sous-onglets { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: -8px 0 28px; border-bottom: 1px solid var(--bord); }
+  .projet .sous-onglets a {
+    margin-bottom: -1px; padding: 10px 2px; border-bottom: 2px solid transparent;
+    color: var(--doux); text-decoration: none; font-weight: 600;
+  }
+  .projet .sous-onglets a:hover { color: var(--texte); }
+  .projet .sous-onglets a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
+  .sous-onglets a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .panneau > .intro-projet:first-child { padding-top: 0; }
   .projet .rubrique { margin-top: 40px; }
   .projet .sous { margin: -4px 0 14px; color: var(--doux); }
   .intro-projet { padding: 8px 0 4px; }
@@ -433,7 +442,23 @@ const CONFIG = {
   pageDeDepart: "mesures",                          // "mesures" ou "projet"
 
   projet: {
-    // --- Introduction ---
+    // --- Sous-onglets de la page projet (id utilisé dans l'adresse : #projet/capteur…) ---
+    onglets: [
+      { id: "contexte", nom: "Contexte" },
+      { id: "capteur",  nom: "Le capteur" },
+      { id: "equipe",   nom: "L'équipe" },
+    ],
+    capteur: {
+      titre: "Le capteur NebuleAir",
+      intro: "Une carte ESP32 fournie par AirCarto, deux capteurs, deux LED et un boîtier étanche : "
+           + "voici ce qui mesure l'air et l'envoie jusqu'à ce site.",
+    },
+    equipePage: {
+      titre: "L'équipe",
+      intro: "Les étudiants du groupe et les professionnels qui nous accompagnent.",
+    },
+
+    // --- Introduction (onglet Contexte) ---
     surtitre: "SAé 5.TI.02 · Projet tutoré · BUT3 Mesures Physiques",
     titre: "Mesurer l'air autour des stations d'AtmoSud",
     intro: "AtmoSud, l'association qui surveille la qualité de l'air en région Sud, nous confie une mission : "
@@ -1022,25 +1047,49 @@ function construireProjet() {
       return `<li class="${etat}"><time datetime="${e.date}">${dateFr(e.date)}</time><div><b>${e.titre}</b>${e.detail ? `<span>${e.detail}</span>` : ""}</div></li>`;
     }).join("")}</ol>`);
 
-  const equipe = bloc("L'équipe", `<div class="personnes">${p.equipe.map(personne).join("")}</div>`
+  const equipe = bloc("Les étudiants du groupe", `<div class="personnes">${p.equipe.map(personne).join("")}</div>`
       + (p.encadrants.length ? `<h3 class="sous-titre">Encadrement</h3><div class="personnes">${p.encadrants.map(personne).join("")}</div>` : ""));
 
   const liens = p.liens.length ? `<p class="liens-projet">${p.liens.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.texte} ↗</a>`).join("")}</p>` : "";
 
-  document.getElementById("vue-projet").innerHTML =
-    intro + chiffres + objectifs + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>` + calendrier + equipe + liens;
+  const entete = (t, i) => `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${t}</h1><p class="intro">${i}</p></section>`;
+  const contenus = {
+    contexte: intro + objectifs + calendrier,
+    capteur:  entete(p.capteur.titre, p.capteur.intro) + chiffres + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>`,
+    equipe:   entete(p.equipePage.titre, p.equipePage.intro) + equipe + liens,
+  };
+  const barre = `<nav class="sous-onglets" aria-label="Rubriques du projet">${p.onglets.map(o =>
+    `<a href="#projet/${o.id}" data-sous="${o.id}">${o.nom}</a>`).join("")}</nav>`;
+  document.getElementById("vue-projet").innerHTML = barre + p.onglets.map(o =>
+    `<div class="panneau" id="panneau-${o.id}" hidden>${contenus[o.id] || ""}</div>`).join("");
+}
+
+// Affiche un sous-onglet du projet (le premier si l'adresse n'en précise pas)
+function afficherSousOnglet(id) {
+  const ids = CONFIG.projet.onglets.map(o => o.id);
+  const actif = ids.includes(id) ? id : ids[0];
+  ids.forEach(i => document.getElementById("panneau-" + i).hidden = i !== actif);
+  document.querySelectorAll(".sous-onglets a").forEach(a =>
+    a.dataset.sous === actif ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
+  return actif;
 }
 
 // ---------- Navigation : #mesures, #projet ----------
 const VUES = { mesures: "Mesures", projet: "Le projet" };
 let vueCourante = null;
+let sousCourant = null;
 function afficherVue() {
-  const demandee = location.hash.slice(1);
+  const [demandee, sous] = location.hash.slice(1).split("/");   // ex. "projet/capteur"
   const vue = demandee in VUES ? demandee : (CONFIG.pageDeDepart in VUES ? CONFIG.pageDeDepart : "mesures");
   for (const v in VUES) document.getElementById("vue-" + v).hidden = v !== vue;
   document.querySelectorAll(".onglets a").forEach(a =>
     a.dataset.vue === vue ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   document.title = `${VUES[vue]} · ${CONFIG.nomCourt}`;
+  if (vue === "projet") {
+    const actif = afficherSousOnglet(sous);
+    if (vue === vueCourante && actif !== sousCourant) window.scrollTo(0, 0);
+    sousCourant = actif;
+  }
   if (vue === vueCourante) return;
   vueCourante = vue;
   window.scrollTo(0, 0);
