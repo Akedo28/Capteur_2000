@@ -189,6 +189,13 @@
   .liste-simple { margin: 0; padding-left: 20px; line-height: 1.8; }
   .liste-simple span { color: var(--doux); }
   .texte-projet .sous-titre { margin: 16px 0 6px; }
+  .leds-liste { max-width: 72ch; margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 8px; line-height: 1.5; }
+  .leds-liste li { display: flex; align-items: baseline; gap: 10px; }
+  .leds-liste i { position: relative; top: 2px; width: 12px; height: 12px; border-radius: 50%; flex: none; }
+  .leds-liste .clignote { animation: clignote 1.2s steps(1) infinite; }
+  @media (prefers-reduced-motion: reduce) { .leds-liste .clignote { animation: none; } }
+  .code-boite + .code-boite { margin-top: 16px; }
+  .bloc .code-boite { max-width: 100%; }
   .sous-onglets { display: flex; flex-wrap: wrap; gap: 4px 24px; margin: -8px 0 28px; border-bottom: 1px solid var(--bord); }
   .projet .sous-onglets a {
     margin-bottom: -1px; padding: 10px 2px; border-bottom: 2px solid transparent;
@@ -229,6 +236,7 @@
   .code .com { color: var(--doux); font-style: italic; }
   .code .str { color: #2e8a57; }
   .code .pre { color: var(--c3); }
+  .code .cle { color: var(--accent); }
   @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .code .str { color: #7fd1a0; } }
   :root[data-theme="dark"] .code .str { color: #7fd1a0; }
   .projet .rubrique { margin-top: 40px; }
@@ -494,44 +502,72 @@ const CONFIG = {
     ],
     capteur: {
       titre: "Le capteur NebuleAir",
-      intro: "Une carte ESP32 fournie par AirCarto, deux capteurs, deux LED et un boîtier étanche : "
-           + "voici ce qui mesure l'air et l'envoie jusqu'à ce site.",
+      intro: "Une carte électronique fournie par AirCarto, deux capteurs, deux LED et un boîtier étanche.",
+      sections: [
+        { titre: "La carte", texte: [
+          "Le cœur du capteur est la carte NebuleAir d'AirCarto, construite autour d'un processeur ESP32-WROOM-32U. "
+        + "C'est lui qui interroge les capteurs, pilote les LED et gère la connexion Wi-Fi. Nous l'avons programmé en C++ avec PlatformIO.",
+        ]},
+        { titre: "Les capteurs", texte: [
+          "Les particules fines sont mesurées par un NextPM de Tera Sensor. Un petit ventilateur aspire l'air à travers une chambre "
+        + "où un laser compte les particules ; le capteur en déduit les concentrations en PM1, PM2.5 et PM10, de 0 à 1000 µg/m³. "
+        + "Il dialogue avec la carte par une liaison série en Modbus.",
+          "Un BME280 de Bosch complète les mesures avec la température, l'humidité et la pression atmosphérique. Il est relié à la carte par le bus I2C.",
+        ]},
+        { titre: "Du capteur jusqu'au site", texte: [
+          "Toutes les 30 secondes, la carte lit les deux capteurs, met à jour les LED, puis envoie les mesures en Wi-Fi au serveur d'AirCarto. "
+        + "Le serveur les date et les enregistre, et ce site vient ensuite les lire pour les afficher dans l'onglet Mesures.",
+        ]},
+        { titre: "Les LED", texte: [
+          "Deux LED, visibles à travers le boîtier, donnent le niveau de pollution d'un coup d'œil. Celle de gauche suit le plus élevé des PM1 et PM2.5, "
+        + "celle de droite les PM10. Leur couleur suit les seuils de l'indice ATMO :",
+        ]},
+      ],
     },
 
     // --- Onglet « Le code » ---
     code: {
       titre: "Le programme de la carte",
-      intro: "Le code C++ qui tourne sur l'ESP32, écrit avec PlatformIO. "
-           + "La clé du groupe et les mots de passe Wi-Fi ont été remplacés.",
-      fichier: "code/main.cpp",            // fichier affiché (dans le dépôt GitHub)
+      intro: "Le code C++ qui tourne sur l'ESP32. La clé du groupe et les mots de passe Wi-Fi y ont été remplacés.",
+      fichier: "code/main.cpp",            // fichiers affichés (dans le dépôt GitHub)
       config: "code/platformio.ini",
       version: "Version du 4 novembre 2026",
-      etapes: [
-        { titre: "Lire le NextPM", texte: "Liaison série en Modbus RTU (115 200 bauds, parité paire 8E1). Le registre d'état est lu d'abord : si la mesure n'est pas fiable, elle est écartée." },
-        { titre: "Lire le BME280", texte: "Température, humidité et pression sur le bus I2C. Si le capteur est absent, ses champs ne sont pas envoyés." },
-        { titre: "Piloter les LED", texte: "Couleur selon les seuils ATMO ; clignotement rouge si le NextPM est en panne, bleu tant que les données ne partent pas." },
-        { titre: "Se connecter", texte: "Scan des réseaux visibles, puis connexion au premier réseau connu : eduroam (WPA2 Entreprise) ou un partage de connexion." },
-        { titre: "Envoyer", texte: "Les mesures sont mises en JSON et envoyées en HTTP POST au serveur AirCarto, avec la clé du groupe." },
-        { titre: "Recommencer", texte: "Toutes les 30 secondes, sans bloquer la carte (millis() au lieu de delay()), pour que les LED restent animées." },
+      sections: [
+        { titre: "Ce que fait le programme", texte: [
+          "Au démarrage, la carte initialise ses capteurs et cherche un réseau Wi-Fi connu parmi ceux qu'elle voit : eduroam, "
+        + "qui demande un identifiant personnel, ou un partage de connexion. Pendant cette recherche, les LED clignotent en bleu.",
+          "Ensuite, toutes les 30 secondes, elle lit le NextPM. Elle commence par son registre d'état : si le capteur signale un problème "
+        + "(démarrage, ventilateur, laser…), la mesure est écartée et les LED clignotent en rouge. Sinon, elle lit les PM1, PM2.5 et PM10, "
+        + "puis la température, l'humidité et la pression du BME280.",
+          "Les valeurs sont rassemblées dans un message JSON et envoyées en HTTP au serveur d'AirCarto, avec la clé du groupe. "
+        + "Une valeur qui n'a pas pu être lue n'est pas envoyée, pour que le serveur ne refuse pas tout le message. "
+        + "Entre deux mesures, la carte ne reste jamais bloquée : elle continue de faire clignoter les LED si besoin.",
+        ]},
+        { titre: "Les bibliothèques", texte: [
+          "Le programme s'appuie sur ModbusMaster pour dialoguer avec le NextPM, Adafruit BME280 pour la sonde, "
+        + "Adafruit NeoPixel pour les LED et ArduinoJson pour construire le message envoyé au serveur. "
+        + "PlatformIO les installe automatiquement à partir du fichier platformio.ini ci-dessous, "
+        + "qui fixe aussi la vitesse du moniteur série à 115 200 bauds, la même que dans le programme.",
+        ]},
       ],
-      bibliotheques: ["ModbusMaster (NextPM)", "Adafruit BME280", "Adafruit NeoPixel (LED)", "ArduinoJson", "WiFi et HTTPClient (ESP32)"],
     },
 
     // --- Onglet « Le boîtier » (remplacer les « À compléter ») ---
     boitier: {
       titre: "Le boîtier étanche",
-      intro: "Le capteur est installé dehors : le boîtier doit le protéger de la pluie tout en laissant l'air circuler jusqu'au NextPM.",
-      contraintes: [
-        { titre: "Étanche", texte: "Protéger la carte et les connexions de la pluie et des projections." },
-        { titre: "Ventilé", texte: "Laisser entrer l'air jusqu'au NextPM : une entrée d'air bouchée fausse la mesure des particules." },
-        { titre: "Lisible", texte: "Garder les deux LED visibles depuis l'extérieur." },
-        { titre: "Installable", texte: "Pouvoir être fixé sur une station AtmoSud et alimenté sur place." },
-      ],
+      intro: "Conçu et fabriqué par Kalvin Dussaud.",
       sections: [
-        { titre: "Conception", texte: "Boîtier compact fabriqué en impression 3D et fermé par un couvercle. Il est étanche tout en laissant l'air circuler et s'évacuer, "
-                                  + "pour que le capteur de particules mesure l'air extérieur. <i>À compléter : matériau, position des capteurs et des ouvertures.</i>" },
-        { titre: "Test d'étanchéité", texte: "<i>À compléter : protocole et résultat du test.</i>" },
-        { titre: "Photos", texte: "<i>À venir.</i>" },
+        { titre: "Les contraintes", texte: [
+          "Le capteur est installé dehors, sur une station d'AtmoSud. Le boîtier doit donc protéger la carte et ses connexions de la pluie, "
+        + "tout en laissant l'air circuler librement jusqu'au capteur de particules : une entrée d'air mal placée ou bouchée fausserait la mesure. "
+        + "Il doit aussi laisser voir les deux LED et pouvoir être fixé et alimenté sur place.",
+        ]},
+        { titre: "La conception", texte: [
+          "Le boîtier est compact, fabriqué en impression 3D et fermé par un couvercle. Il est étanche et assure la circulation "
+        + "et l'évacuation de l'air. <i>À compléter : matériau, position des capteurs et des ouvertures.</i>",
+        ]},
+        { titre: "Le test d'étanchéité", texte: [ "<i>À compléter : protocole et résultat du test.</i>" ]},
+        { titre: "Photos", texte: [ "<i>À venir.</i>" ]},
       ],
     },
 
@@ -551,10 +587,10 @@ const CONFIG = {
 
     // --- Introduction (onglet Contexte) ---
     surtitre: "SAé 5.TI.02 · Projet tutoré · BUT3 Mesures Physiques",
-    titre: "Concevoir un capteur de qualité de l'air aux côtés de professionnels",
+    titre: "Concevoir un capteur de qualité de l'air en extérieur",
     intro: "Projet tutoré de troisième année du BUT Mesures Physiques de l'IUT d'Aix-Marseille, ce travail est mené "
-         + "avec <b>AirCarto</b>, société qui conçoit des capteurs open source de qualité de l'air, pour le compte "
-         + "d'<b>AtmoSud</b>, l'organisme qui surveille l'air de la région. Il nous place dans les conditions d'une vraie commande : "
+         + "avec AirCarto, société qui conçoit des capteurs open source de qualité de l'air, pour le compte "
+         + "d'AtmoSud, l'organisme qui surveille l'air de la région. Il nous place dans les conditions d'une vraie commande : "
          + "un cahier des charges, des échéances, et des professionnels qui nous accompagnent du prototype jusqu'aux mesures sur le terrain.",
 
     // --- Onglet Contexte : le cadre du projet (change rarement) ---
@@ -562,13 +598,13 @@ const CONFIG = {
       { titre: "La mission", texte: [
         "AtmoSud souhaite évaluer l'efficacité du système de ventilation de ses stations de mesure fixes. "
       + "Pour cela, deux capteurs sont installés sur chaque station étudiée : l'un mesure l'air à l'intérieur, l'autre l'air à l'extérieur. "
-      + "Notre groupe est chargé de l'<b>air extérieur</b>.",
+      + "Notre groupe est chargé de l'air extérieur.",
       ]},
       { titre: "Ce qui est attendu", texte: [
         "Au premier semestre, nous devons développer, avec l'appui d'AirCarto, un capteur fonctionnel à partir de la carte NebuleAir : "
       + "lire le capteur de particules NextPM et la sonde BME280, signaler les seuils de pollution par des LED, se connecter au Wi-Fi, "
       + "envoyer les mesures sur un serveur où elles sont mises en base, proposer une interface pour les consulter, "
-      + "et intégrer le tout dans un <b>boîtier étanche</b>. La chaîne de mesure est ensuite <b>étalonnée</b> en la comparant "
+      + "et intégrer le tout dans un boîtier étanche. La chaîne de mesure est ensuite étalonnée en la comparant "
       + "à une station de référence d'AtmoSud.",
         "Au second semestre, le capteur est déployé sur les stations choisies par AtmoSud. Nous analysons alors les relevés "
       + "pour conclure sur l'efficacité de la ventilation, et présentons nos résultats lors d'une soutenance.",
@@ -579,75 +615,33 @@ const CONFIG = {
       + "le rapport d'analyse et la soutenance.",
       ]},
     ],
-    partenaires: [
-      { nom: "AtmoSud",    role: "Commanditaire · surveillance de la qualité de l'air", url: "https://www.atmosud.org" },
-      { nom: "AirCarto",   role: "Matériel, serveur et accompagnement technique",       url: "https://aircarto.fr" },
-      { nom: "IUT d'Aix-Marseille", role: "BUT Mesures Physiques · Saint-Jérôme",       url: "https://iut.univ-amu.fr" },
-    ],
-
     // --- Onglet Avancement : journal des tâches réalisées ---
     // Pour ajouter une étape, copier une ligne { date, titre, texte }.
     // date au format "AAAA-MM-JJ" (ou "" si inconnue) : les étapes datées sont triées, la plus récente en haut.
     avancement: {
       titre: "Avancement du projet",
       intro: "Les étapes réalisées, mises à jour au fil des séances.",
-      prochaine: "Installation du capteur à côté de la station de référence d'AtmoSud à Longchamp pour l'<b>étalonner</b>, "
+      prochaine: "Installation du capteur à côté de la station de référence d'AtmoSud à Longchamp pour l'étalonner, "
                + "puis sur les stations étudiées. L'analyse des mesures permettra de conclure sur l'efficacité de leur ventilation.",
       etapes: [
         { date: "", titre: "Site de consultation des mesures", texte:
-          "Ce site récupère les mesures enregistrées sur le serveur. L'onglet <b>Mesures</b> affiche la qualité de l'air en direct, "
+          "Ce site récupère les mesures enregistrées sur le serveur. L'onglet Mesures affiche la qualité de l'air en direct, "
         + "les dernières valeurs, les moyennes sur la période choisie et les courbes de chaque grandeur, avec un export des données en CSV." },
         { date: "", titre: "LED d'état", texte:
           "Deux LED, visibles sur le boîtier, indiquent le niveau de pollution selon les seuils de l'indice ATMO : celle de gauche pour "
-        + "les PM1 et PM2.5, celle de droite pour les PM10, du <b>vert</b> (bon) au <b>rouge</b> (très mauvais). Elles clignotent en "
-        + "<b>rouge</b> si le capteur de particules est en panne, et en <b>bleu</b> tant que les mesures n'arrivent pas jusqu'au serveur." },
+        + "les PM1 et PM2.5, celle de droite pour les PM10, du vert (bon) au rouge (très mauvais). Elles clignotent en "
+        + "rouge si le capteur de particules est en panne, et en bleu tant que les mesures n'arrivent pas jusqu'au serveur." },
         { date: "", titre: "Envoi des mesures au serveur", texte:
-          "Les mesures sont mises au format <b>JSON</b> et envoyées en Wi-Fi au <b>serveur d'AirCarto</b> toutes les 30 secondes. "
+          "Les mesures sont mises au format JSON et envoyées en Wi-Fi au serveur d'AirCarto toutes les 30 secondes. "
         + "Le serveur date et enregistre chaque mesure." },
         { date: "", titre: "Acquisition des deux capteurs", texte:
-          "La carte, équipée d'un processeur ESP32, lit le <b>NextPM</b>, qui compte les particules fines (PM1, PM2.5 et PM10) grâce à un laser, "
-        + "et le <b>BME280</b>, qui mesure la température, l'humidité et la pression. Nous avons vérifié que les mesures des deux capteurs sont bien acquises." },
+          "La carte, équipée d'un processeur ESP32, lit le NextPM, qui compte les particules fines (PM1, PM2.5 et PM10) grâce à un laser, "
+        + "et le BME280, qui mesure la température, l'humidité et la pression. Nous avons vérifié que les mesures des deux capteurs sont bien acquises." },
         { date: "", titre: "Boîtier étanche", texte:
-          "Nous avons conçu un boîtier <b>compact</b>, fabriqué en <b>impression 3D</b> et fermé par un <b>couvercle</b>. Il est <b>étanche</b>, "
-        + "pour protéger l'électronique de la pluie, tout en assurant la <b>circulation et l'évacuation de l'air</b> jusqu'au capteur de particules." },
+          "Nous avons conçu un boîtier compact, fabriqué en impression 3D et fermé par un couvercle. Il est étanche, "
+        + "pour protéger l'électronique de la pluie, tout en assurant la circulation et l'évacuation de l'air jusqu'au capteur de particules." },
       ],
     },
-
-    // --- Chiffres clés (bandeau sous l'intro) ---
-    chiffres: [
-      { valeur: "3",     texte: "tailles de particules : PM1, PM2.5, PM10" },
-      { valeur: "6",     texte: "grandeurs mesurées en continu" },
-      { valeur: "30 s",  texte: "entre deux envois au serveur" },
-      { valeur: "2",     texte: "LED d'état visibles sur le boîtier" },
-    ],
-
-    // --- Objectifs (cahier des charges NebuleAir) ---
-    objectifs: [
-      { titre: "Mesurer",   texte: "Lire les particules fines avec le NextPM, la température, l'humidité et la pression avec le BME280." },
-      { titre: "Signaler",  texte: "Afficher le niveau de pollution sur les LED du boîtier, avec les seuils de l'indice ATMO." },
-      { titre: "Transmettre", texte: "Se connecter au Wi-Fi et envoyer chaque mesure en HTTP au serveur d'AirCarto." },
-      { titre: "Stocker",   texte: "Les mesures sont datées et enregistrées en base côté serveur." },
-      { titre: "Visualiser", texte: "Consulter les données sur ce site : valeurs en direct, courbes, moyennes et export CSV." },
-      { titre: "Protéger",  texte: "Concevoir un boîtier étanche pour une installation en extérieur, sans gêner la mesure." },
-    ],
-
-    // --- Chaîne de mesure (schéma en étapes) ---
-    chaine: [
-      { nom: "Capteurs",  detail: "NextPM + BME280" },
-      { nom: "ESP32",     detail: "lecture, LED, JSON" },
-      { nom: "Wi-Fi",     detail: "eduroam ou partage" },
-      { nom: "Serveur",   detail: "AirCarto, en base" },
-      { nom: "Ce site",   detail: "graphes et export" },
-    ],
-
-    // --- Matériel ---
-    materiel: [
-      { nom: "Carte NebuleAir", detail: "Carte AirCarto à processeur ESP32-WROOM-32U, programmée en C++ (PlatformIO)." },
-      { nom: "NextPM (Tera Sensor)", detail: "Un ventilateur aspire l'air, un laser compte les particules. PM1, PM2.5 et PM10 de 0 à 1000 µg/m³, liaison série Modbus." },
-      { nom: "BME280 (Bosch)", detail: "Température, humidité et pression, sur le bus I2C." },
-      { nom: "2 LED RGB WS2812", detail: "Niveau de pollution et état de la carte, visibles sur le boîtier." },
-      { nom: "Boîtier étanche", detail: "<i>À compléter : matériau, fabrication, test d'étanchéité.</i>" },
-    ],
 
     // --- Calendrier : les étapes dans l'ordre (sans dates) ---
     calendrier: [
@@ -671,7 +665,6 @@ const CONFIG = {
       { couleur: "#e5484d", nom: "Rouge clignotant", sens: "Capteur NextPM en panne ou mesure non fiable", clignote: true },
       { couleur: "#2f6fdb", nom: "Bleu clignotant",  sens: "Données non envoyées : pas de Wi-Fi ou envoi refusé", clignote: true },
     ],
-    noteLeds: "LED de gauche : le pire de PM1 et PM2.5. LED de droite : PM10.",
 
     // --- Équipe (une ligne par personne ; les initiales sont calculées toutes seules) ---
     equipe: [
@@ -1154,121 +1147,106 @@ majBoutonTheme();
 // ---------- Page projet (construite depuis CONFIG) ----------
 function construireProjet() {
   const p = CONFIG.projet;
-  const bloc = (titre, contenu, sous = "") => `<section class="bloc"><h2 class="rubrique">${titre}</h2>${sous ? `<p class="sous">${sous}</p>` : ""}${contenu}</section>`;
-  const initiales = nom => nom.split(/\s+/).filter(Boolean).map(m => m[0]).slice(0, 2).join("").toUpperCase();
-  const personne = m => `<div class="personne"><span class="avatar" aria-hidden="true">${initiales(m.nom)}</span><div><b>${m.nom}</b><span>${m.role}</span></div></div>`;
+  const bloc = (titre, contenu) => `<section class="bloc"><h2 class="rubrique">${titre}</h2>${contenu}</section>`;
+  const paragraphes = t => `<div class="texte-projet">${t.map(x => `<p>${x}</p>`).join("")}</div>`;
+  const sections = liste => liste.map(x => bloc(x.titre, paragraphes(x.texte))).join("");
+  const entete = (t, i) => `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${t}</h1><p class="intro">${i}</p></section>`;
 
-  const intro = `<section class="intro-projet">
-      <p class="surtitre">${p.surtitre}</p>
-      <h1>${p.titre}</h1>
-      <p class="intro">${p.intro}</p>
-      <div class="partenaires">${p.partenaires.map(x => `<a href="${x.url}" target="_blank" rel="noopener"><b>${x.nom}</b><span>${x.role}</span></a>`).join("")}</div>
-    </section>`;
-
-  const chiffres = p.chiffres.length ? `<div class="chiffres">${p.chiffres.map(c => `<div><b>${c.valeur}</b><span>${c.texte}</span></div>`).join("")}</div>` : "";
-
-  const objectifs = bloc("Objectifs", `<div class="objectifs">${p.objectifs.map((o, k) =>
-      `<div class="objectif"><span class="num">${String(k + 1).padStart(2, "0")}</span><b>${o.titre}</b><p>${o.texte}</p></div>`).join("")}</div>`);
-
-  const chaine = bloc("La chaîne de mesure", `<ol class="chaine">${p.chaine.map(e =>
-      `<li><b>${e.nom}</b><span>${e.detail}</span></li>`).join("")}</ol>`, "Du capteur jusqu'à vos yeux, toutes les 30 secondes.");
-
-  const materiel = bloc("Le matériel", `<div class="carte materiel">${p.materiel.map(m =>
-      `<div class="ligne-mat"><b>${m.nom}</b><span>${m.detail}</span></div>`).join("")}</div>`);
-
-  const leds = p.leds.length ? bloc("Les LED du boîtier", `<div class="carte"><div class="leds">`
-      + p.leds.map(l => `<div class="led"><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><b>${l.nom}</b><span>${l.sens}</span></div>`).join("")
-      + `</div>${p.noteLeds ? `<p class="note">${p.noteLeds}</p>` : ""}</div>`) : "";
-
-  const calendrier = bloc("Calendrier", `<ol class="calendrier">${p.calendrier.map(e =>
-      `<li><div><b>${e.titre}</b>${e.detail ? `<span>${e.detail}</span>` : ""}</div></li>`).join("")}</ol>`);
-
-  const equipe = bloc("L'équipe", `<div class="personnes">${p.equipe.map(personne).join("")}</div>`
-      + (p.encadrants.length ? `<h3 class="sous-titre">Encadrement</h3><div class="personnes">${p.encadrants.map(personne).join("")}</div>` : ""));
-
+  // Contexte
+  const ligneP = m => `<li>${m.nom}${m.role ? ` <span>— ${m.role}</span>` : ""}</li>`;
+  const calendrier = bloc("Calendrier", `<div class="texte-projet"><ol class="liste-simple">${p.calendrier.map(e =>
+      `<li>${e.titre}${e.detail ? ` <span>— ${e.detail}</span>` : ""}</li>`).join("")}</ol></div>`);
+  const equipe = bloc("L'équipe", `<div class="texte-projet"><ul class="liste-simple">${p.equipe.map(ligneP).join("")}</ul>`
+      + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : "") + `</div>`);
   const liens = p.liens.length ? `<p class="liens-projet">${p.liens.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.texte} ↗</a>`).join("")}</p>` : "";
 
-  const entete = (t, i) => `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${t}</h1><p class="intro">${i}</p></section>`;
-  const cartesNum = liste => `<div class="objectifs">${liste.map((o, k) =>
-      `<div class="objectif"><span class="num">${String(k + 1).padStart(2, "0")}</span><b>${o.titre}</b><p>${o.texte}</p></div>`).join("")}</div>`;
-  const aVenir = t => `<div class="carte a-venir"><span aria-hidden="true">⏳</span><p>${t}</p></div>`;
-  const c = p.code, bo = p.boitier;
-
-  const code = entete(c.titre, c.intro)
-    + bloc("Ce que fait le programme", cartesNum(c.etapes))
-    + bloc("Bibliothèques", `<p class="pastilles">${c.bibliotheques.map(b => `<span>${b}</span>`).join("")}</p>`)
-    + bloc("Le code complet", `<div class="code-boite">
-        <div class="code-barre"><b>main.cpp</b><span>${c.version}</span><span class="espace"></span>
-          <button type="button" class="mini-btn" id="copier-code">Copier</button>
-          <a class="mini-btn" href="${c.fichier}" download>Télécharger</a>
-          <a class="mini-btn" href="${c.config}" download>platformio.ini</a></div>
-        <pre class="code" id="code-esp32"><code>Chargement du code…</code></pre></div>`);
-
-  const boitier = entete(bo.titre, bo.intro)
-    + bloc("Contraintes", cartesNum(bo.contraintes))
-    + bo.sections.map(x => bloc(x.titre, `<div class="carte prose"><p>${x.texte}</p></div>`)).join("");
-
-  const texteContexte = p.contexte.map(x =>
-      bloc(x.titre, `<div class="texte-projet">${x.texte.map(t => `<p>${t}</p>`).join("")}</div>`)).join("");
-  const ligneP = m => `<li><b>${m.nom}</b>${m.role ? ` <span>— ${m.role}</span>` : ""}</li>`;
-  const equipeSimple = bloc("L'équipe", `<div class="texte-projet"><ul class="liste-simple">${p.equipe.map(ligneP).join("")}</ul>`
-      + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : "") + `</div>`);
-  const introContexte = `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${p.titre}</h1><p class="intro">${p.intro}</p></section>`;
+  // Avancement
   const av = p.avancement;
   const etapesTriees = av.etapes.map((e, k) => ({ ...e, k }))
     .sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.k - b.k);   // datées d'abord, plus récente en haut
   const dateLongue = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const avancement = entete(av.titre, av.intro)
-    + (av.prochaine ? bloc("Prochaine étape", `<div class="texte-projet"><p>${av.prochaine}</p></div>`) : "")
+    + (av.prochaine ? bloc("Prochaine étape", paragraphes([av.prochaine])) : "")
     + bloc("Étapes réalisées", `<div class="journal">${etapesTriees.map(e =>
         `<article>${e.date ? `<time datetime="${e.date}">${dateLongue(e.date)}</time>` : ""}<h3>${e.titre}</h3><p>${e.texte}</p></article>`).join("")}</div>`);
+
+  // Le capteur : texte + légende des LED en simple liste
+  const leds = `<ul class="leds-liste">${p.leds.map(l =>
+      `<li><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><span>${l.nom.toLowerCase()} : ${l.sens.charAt(0).toLowerCase() + l.sens.slice(1)}</span></li>`).join("")}</ul>`;
+  const capteur = entete(p.capteur.titre, p.capteur.intro)
+    + p.capteur.sections.map(x => bloc(x.titre, paragraphes(x.texte) + (x.titre === "Les LED" ? leds : ""))).join("");
+
+  // Le code : texte + platformio.ini + main.cpp
+  const c = p.code;
+  const visionneuse = (id, nom, fichier, info) => `<div class="code-boite">
+      <div class="code-barre"><b>${nom}</b>${info ? `<span>${info}</span>` : ""}<span class="espace"></span>
+        <button type="button" class="mini-btn" data-copier="${id}">Copier</button>
+        <a class="mini-btn" href="${fichier}" download>Télécharger</a></div>
+      <pre class="code" id="${id}" data-fichier="${fichier}"><code>Chargement…</code></pre></div>`;
+  const code = entete(c.titre, c.intro) + sections(c.sections)
+    + bloc("Configuration du projet", visionneuse("code-ini", "platformio.ini", c.config, ""))
+    + bloc("Le programme complet", visionneuse("code-esp32", "main.cpp", c.fichier, c.version));
+
+  const enAttente = x => entete(x.titre, x.intro) + paragraphes([x.aVenir]);
+
   const contenus = {
-    contexte:   introContexte + texteContexte + calendrier + equipeSimple + liens,
+    contexte:   entete(p.titre, p.intro) + sections(p.contexte) + calendrier + equipe + liens,
     avancement,
-    capteur:    entete(p.capteur.titre, p.capteur.intro) + chiffres + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>`,
+    capteur,
     code,
-    boitier,
-    etalonnage: entete(p.etalonnage.titre, p.etalonnage.intro) + aVenir(p.etalonnage.aVenir),
-    resultats:  entete(p.resultats.titre, p.resultats.intro) + aVenir(p.resultats.aVenir),
+    boitier:    entete(p.boitier.titre, p.boitier.intro) + sections(p.boitier.sections),
+    etalonnage: enAttente(p.etalonnage),
+    resultats:  enAttente(p.resultats),
   };
   const barre = `<nav class="sous-onglets" aria-label="Rubriques du projet">${p.onglets.map(o =>
     `<a href="#projet/${o.id}" data-sous="${o.id}">${o.nom}</a>`).join("")}</nav>`;
   document.getElementById("vue-projet").innerHTML = barre + p.onglets.map(o =>
     `<div class="panneau" id="panneau-${o.id}" hidden>${contenus[o.id] || ""}</div>`).join("");
 }
-
 // ---------- Onglet « Le code » : affichage du fichier avec couleurs et numéros de ligne ----------
-let codeTexte = null;
+const textesCode = {};   // id de la visionneuse -> texte brut (pour le bouton Copier)
+const echappeHtml = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
 function colorerCpp(texte) {
-  const echappe = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
   return texte.split("\n").map(ligne => {
-    if (/^\s*#/.test(ligne)) return `<span class="l"><span class="pre">${echappe(ligne)}</span></span>`;
-    let html = "", reste = ligne;
+    if (/^\s*#/.test(ligne)) return `<span class="l"><span class="pre">${echappeHtml(ligne)}</span></span>`;
+    let html = "", reste = ligne, m;
     const motif = /("(?:\\.|[^"\\])*")|(\/\/.*$)/;      // chaîne "…" ou commentaire // …
-    let m;
     while ((m = reste.match(motif))) {
-      html += echappe(reste.slice(0, m.index));
-      html += m[1] ? `<span class="str">${echappe(m[1])}</span>` : `<span class="com">${echappe(m[2])}</span>`;
+      html += echappeHtml(reste.slice(0, m.index));
+      html += m[1] ? `<span class="str">${echappeHtml(m[1])}</span>` : `<span class="com">${echappeHtml(m[2])}</span>`;
       reste = reste.slice(m.index + m[0].length);
     }
-    return `<span class="l">${html + echappe(reste)}</span>`;
-  }).join("");                                      // chaque ligne est déjà un bloc
+    return `<span class="l">${html + echappeHtml(reste)}</span>`;
+  }).join("");
+}
+function colorerIni(texte) {
+  return texte.split("\n").map(ligne => {
+    const m = ligne.match(/^([^;]*)(;.*)?$/);
+    let debut = echappeHtml(m[1]);
+    if (/^\s*\[.*\]\s*$/.test(m[1])) debut = `<span class="pre">${debut}</span>`;
+    else debut = debut.replace(/^(\s*[\w.]+)(\s*=)/, '<span class="cle">$1</span>$2');
+    return `<span class="l">${debut}${m[2] ? `<span class="com">${echappeHtml(m[2])}</span>` : ""}</span>`;
+  }).join("");
 }
 async function chargerCode() {
-  const el = document.getElementById("code-esp32");
-  if (!el || codeTexte !== null) return;
-  try {
-    const r = await fetch(CONFIG.projet.code.fichier, { cache: "no-cache" });
-    if (!r.ok) throw new Error("HTTP " + r.status);
-    codeTexte = await r.text();
-    el.innerHTML = `<code>${colorerCpp(codeTexte)}</code>`;
-  } catch (e) {
-    el.innerHTML = `<code>Impossible de charger ${CONFIG.projet.code.fichier} (${e.message}).</code>`;
+  for (const el of document.querySelectorAll("pre.code[data-fichier]")) {
+    if (textesCode[el.id] !== undefined) continue;
+    const fichier = el.dataset.fichier;
+    try {
+      const r = await fetch(fichier, { cache: "no-cache" });
+      if (!r.ok) throw new Error("HTTP " + r.status);
+      const texte = (await r.text()).replace(/\n$/, "");
+      textesCode[el.id] = texte;
+      el.innerHTML = `<code>${fichier.endsWith(".ini") ? colorerIni(texte) : colorerCpp(texte)}</code>`;
+    } catch (e) {
+      el.innerHTML = `<code>Impossible de charger ${fichier} (${e.message}).</code>`;
+    }
   }
 }
 document.addEventListener("click", async e => {
-  if (e.target.id !== "copier-code" || !codeTexte) return;
-  try { await navigator.clipboard.writeText(codeTexte); e.target.textContent = "Copié ✓"; }
+  const id = e.target.dataset && e.target.dataset.copier;
+  if (!id || textesCode[id] === undefined) return;
+  try { await navigator.clipboard.writeText(textesCode[id]); e.target.textContent = "Copié ✓"; }
   catch (err) { e.target.textContent = "Copie impossible"; }
   setTimeout(() => { e.target.textContent = "Copier"; }, 2000);
 });
