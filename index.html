@@ -186,6 +186,39 @@
   .projet .sous-onglets a[aria-current="page"] { color: var(--accent); border-bottom-color: var(--accent); }
   .sous-onglets a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   .panneau > .intro-projet:first-child { padding-top: 0; }
+  .sous-onglets { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: thin; }
+  .projet .sous-onglets a { white-space: nowrap; }
+  .a-venir { display: flex; align-items: center; gap: 14px; margin-top: 28px; padding: 24px; }
+  .a-venir span { font-size: 1.6rem; }
+  .a-venir p { margin: 0; color: var(--doux); line-height: 1.6; }
+  .pastilles { display: flex; flex-wrap: wrap; gap: 8px; margin: 0; }
+  .pastilles span { padding: 5px 12px; border-radius: 999px; background: var(--accent-fond); color: var(--accent); font-size: 0.85rem; font-weight: 600; }
+  .code-boite { border: 1px solid var(--bord); border-radius: 12px; overflow: hidden; background: var(--carte); }
+  .code-barre { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 10px 14px; border-bottom: 1px solid var(--bord); }
+  .code-barre span { font-size: 0.82rem; color: var(--doux); }
+  .mini-btn {
+    font: inherit; font-size: 0.8rem; padding: 4px 12px; border-radius: 999px; cursor: pointer; text-decoration: none;
+    color: var(--texte); background: var(--fond); border: 1px solid var(--bord);
+  }
+  .projet a.mini-btn { color: var(--texte); }
+  .mini-btn:hover, .projet a.mini-btn:hover { border-color: var(--accent); color: var(--accent); }
+  .mini-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .code {
+    margin: 0; max-height: 640px; overflow: auto; padding: 14px 0; background: var(--fond);
+    font: 0.8rem/1.55 ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; tab-size: 2;
+    counter-reset: ligne;
+  }
+  .code .l { display: block; padding: 0 16px 0 0; white-space: pre; }
+  .code .l::before {
+    counter-increment: ligne; content: counter(ligne); display: inline-block; width: 3.2em; margin-right: 14px;
+    padding-right: 8px; text-align: right; color: var(--doux); opacity: 0.6; border-right: 1px solid var(--bord);
+    user-select: none;
+  }
+  .code .com { color: var(--doux); font-style: italic; }
+  .code .str { color: #2e8a57; }
+  .code .pre { color: var(--c3); }
+  @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .code .str { color: #7fd1a0; } }
+  :root[data-theme="dark"] .code .str { color: #7fd1a0; }
   .projet .rubrique { margin-top: 40px; }
   .projet .sous { margin: -4px 0 14px; color: var(--doux); }
   .intro-projet { padding: 8px 0 4px; }
@@ -232,17 +265,12 @@
   .ligne-mat + .ligne-mat { border-top: 1px solid var(--bord); }
   .ligne-mat span { font-size: 0.88rem; color: var(--doux); line-height: 1.5; }
   .calendrier { margin: 0; padding: 0 0 0 4px; list-style: none; }
-  .calendrier li { position: relative; display: grid; grid-template-columns: 5.5rem 1fr; gap: 12px; padding: 0 0 18px 22px; }
+  .calendrier li { position: relative; padding: 0 0 18px 24px; }
   .calendrier li::before {
     content: ""; position: absolute; left: 0; top: 5px; width: 11px; height: 11px; border-radius: 50%;
-    background: var(--carte); border: 2px solid var(--bord);
+    background: var(--accent); border: 2px solid var(--accent);
   }
   .calendrier li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 20px; bottom: 2px; width: 2px; background: var(--bord); }
-  .calendrier li.passe::before { background: var(--accent); border-color: var(--accent); }
-  .calendrier li.passe { color: var(--doux); }
-  .calendrier li.prochaine::before { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-fond); }
-  .calendrier li.prochaine b::after { content: "à venir"; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; background: var(--accent-fond); color: var(--accent); }
-  .calendrier time { font-weight: 700; font-variant-numeric: tabular-nums; }
   .calendrier span { display: block; font-size: 0.85rem; color: var(--doux); }
   .personnes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
   .personne { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--carte); border: 1px solid var(--bord); }
@@ -444,18 +472,67 @@ const CONFIG = {
   projet: {
     // --- Sous-onglets de la page projet (id utilisé dans l'adresse : #projet/capteur…) ---
     onglets: [
-      { id: "contexte", nom: "Contexte" },
-      { id: "capteur",  nom: "Le capteur" },
-      { id: "equipe",   nom: "L'équipe" },
+      { id: "contexte",    nom: "Contexte" },
+      { id: "capteur",     nom: "Le capteur" },
+      { id: "code",        nom: "Le code" },
+      { id: "boitier",     nom: "Le boîtier" },
+      { id: "etalonnage",  nom: "Étalonnage" },
+      { id: "resultats",   nom: "Résultats" },
     ],
     capteur: {
       titre: "Le capteur NebuleAir",
       intro: "Une carte ESP32 fournie par AirCarto, deux capteurs, deux LED et un boîtier étanche : "
            + "voici ce qui mesure l'air et l'envoie jusqu'à ce site.",
     },
-    equipePage: {
-      titre: "L'équipe",
-      intro: "Les étudiants du groupe et les professionnels qui nous accompagnent.",
+
+    // --- Onglet « Le code » ---
+    code: {
+      titre: "Le programme de la carte",
+      intro: "Le code C++ qui tourne sur l'ESP32, écrit avec PlatformIO. "
+           + "La clé du groupe et les mots de passe Wi-Fi ont été remplacés.",
+      fichier: "code/main.cpp",            // fichier affiché (dans le dépôt GitHub)
+      config: "code/platformio.ini",
+      version: "Version du 4 novembre 2026",
+      etapes: [
+        { titre: "Lire le NextPM", texte: "Liaison série en Modbus RTU (115 200 bauds, parité paire 8E1). Le registre d'état est lu d'abord : si la mesure n'est pas fiable, elle est écartée." },
+        { titre: "Lire le BME280", texte: "Température, humidité et pression sur le bus I2C. Si le capteur est absent, ses champs ne sont pas envoyés." },
+        { titre: "Piloter les LED", texte: "Couleur selon les seuils ATMO ; clignotement rouge si le NextPM est en panne, bleu tant que les données ne partent pas." },
+        { titre: "Se connecter", texte: "Scan des réseaux visibles, puis connexion au premier réseau connu : eduroam (WPA2 Entreprise) ou un partage de connexion." },
+        { titre: "Envoyer", texte: "Les mesures sont mises en JSON et envoyées en HTTP POST au serveur AirCarto, avec la clé du groupe." },
+        { titre: "Recommencer", texte: "Toutes les 30 secondes, sans bloquer la carte (millis() au lieu de delay()), pour que les LED restent animées." },
+      ],
+      bibliotheques: ["ModbusMaster (NextPM)", "Adafruit BME280", "Adafruit NeoPixel (LED)", "ArduinoJson", "WiFi et HTTPClient (ESP32)"],
+    },
+
+    // --- Onglet « Le boîtier » (remplacer les « À compléter ») ---
+    boitier: {
+      titre: "Le boîtier étanche",
+      intro: "Le capteur est installé dehors : le boîtier doit le protéger de la pluie tout en laissant l'air circuler jusqu'au NextPM.",
+      contraintes: [
+        { titre: "Étanche", texte: "Protéger la carte et les connexions de la pluie et des projections." },
+        { titre: "Ventilé", texte: "Laisser entrer l'air jusqu'au NextPM : une entrée d'air bouchée fausse la mesure des particules." },
+        { titre: "Lisible", texte: "Garder les deux LED visibles depuis l'extérieur." },
+        { titre: "Installable", texte: "Pouvoir être fixé sur une station AtmoSud et alimenté sur place." },
+      ],
+      sections: [
+        { titre: "Conception", texte: "<i>À compléter : forme, matériau, fabrication (impression 3D ?), position des capteurs et des entrées d'air.</i>" },
+        { titre: "Test d'étanchéité", texte: "<i>À compléter : protocole et résultat du test.</i>" },
+        { titre: "Photos", texte: "<i>À venir.</i>" },
+      ],
+    },
+
+    // --- Onglets encore vides ---
+    etalonnage: {
+      titre: "Étalonnage",
+      intro: "Comparaison de notre capteur avec la station de référence d'AtmoSud.",
+      aVenir: "Le capteur sera installé à Longchamp, à côté de la station de référence d'AtmoSud. "
+            + "Les résultats de l'étalonnage seront publiés ici.",
+    },
+    resultats: {
+      titre: "Résultats",
+      intro: "Qualité de l'air à l'intérieur et à l'extérieur des stations, et efficacité de leur ventilation.",
+      aVenir: "Les mesures seront faites sur les stations étudiées. "
+            + "L'analyse et les conclusions seront publiées ici.",
     },
 
     // --- Introduction (onglet Contexte) ---
@@ -508,17 +585,17 @@ const CONFIG = {
       { nom: "Boîtier étanche", detail: "<i>À compléter : matériau, fabrication, test d'étanchéité.</i>" },
     ],
 
-    // --- Calendrier (date au format AAAA-MM-JJ ; l'étape en cours est mise en avant) ---
+    // --- Calendrier : les étapes dans l'ordre (sans dates) ---
     calendrier: [
-      { date: "2026-09-28", titre: "Présentation du projet" },
-      { date: "2026-10-16", titre: "Développement avec AirCarto", detail: "Séances encadrées : capteurs, Wi-Fi, envoi au serveur" },
-      { date: "2026-11-18", titre: "Évaluation du prototype", detail: "Et test d'étanchéité du boîtier" },
-      { date: "2026-11-23", titre: "Déploiement à l'IUT", detail: "Premières mesures en conditions réelles" },
-      { date: "2026-12-01", titre: "Station de référence AtmoSud", detail: "Installation à Longchamp pour l'étalonnage, dépose le 14/12" },
-      { date: "2027-01-10", titre: "Étalonnage de la chaîne de mesure" },
-      { date: "2027-01-15", titre: "Mesures sur les stations étudiées", detail: "Jusqu'au 29/01" },
-      { date: "2027-02-06", titre: "Journée portes ouvertes de l'IUT" },
-      { date: "2027-02-17", titre: "Soutenance" },
+      { titre: "Présentation du projet" },
+      { titre: "Développement avec AirCarto", detail: "Séances encadrées : capteurs, Wi-Fi, envoi au serveur" },
+      { titre: "Évaluation du prototype", detail: "Et test d'étanchéité du boîtier" },
+      { titre: "Déploiement à l'IUT", detail: "Premières mesures en conditions réelles" },
+      { titre: "Station de référence AtmoSud", detail: "Installation à Longchamp, à côté de la station de référence" },
+      { titre: "Étalonnage de la chaîne de mesure" },
+      { titre: "Mesures sur les stations étudiées" },
+      { titre: "Journée portes ouvertes de l'IUT" },
+      { titre: "Soutenance" },
     ],
 
     // --- Légende des LED (mettre leds: [] pour masquer) ---
@@ -1016,9 +1093,6 @@ function construireProjet() {
   const bloc = (titre, contenu, sous = "") => `<section class="bloc"><h2 class="rubrique">${titre}</h2>${sous ? `<p class="sous">${sous}</p>` : ""}${contenu}</section>`;
   const initiales = nom => nom.split(/\s+/).filter(Boolean).map(m => m[0]).slice(0, 2).join("").toUpperCase();
   const personne = m => `<div class="personne"><span class="avatar" aria-hidden="true">${initiales(m.nom)}</span><div><b>${m.nom}</b><span>${m.role}</span></div></div>`;
-  const aujourdHui = new Date().toISOString().slice(0, 10);
-  const prochaine = p.calendrier.findIndex(e => e.date >= aujourdHui);   // première étape à venir
-  const dateFr = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
 
   const intro = `<section class="intro-projet">
       <p class="surtitre">${p.surtitre}</p>
@@ -1042,21 +1116,41 @@ function construireProjet() {
       + p.leds.map(l => `<div class="led"><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><b>${l.nom}</b><span>${l.sens}</span></div>`).join("")
       + `</div>${p.noteLeds ? `<p class="note">${p.noteLeds}</p>` : ""}</div>`) : "";
 
-  const calendrier = bloc("Calendrier", `<ol class="calendrier">${p.calendrier.map((e, k) => {
-      const etat = prochaine === -1 || k < prochaine ? "passe" : k === prochaine ? "prochaine" : "";
-      return `<li class="${etat}"><time datetime="${e.date}">${dateFr(e.date)}</time><div><b>${e.titre}</b>${e.detail ? `<span>${e.detail}</span>` : ""}</div></li>`;
-    }).join("")}</ol>`);
+  const calendrier = bloc("Calendrier", `<ol class="calendrier">${p.calendrier.map(e =>
+      `<li><div><b>${e.titre}</b>${e.detail ? `<span>${e.detail}</span>` : ""}</div></li>`).join("")}</ol>`);
 
-  const equipe = bloc("Les étudiants du groupe", `<div class="personnes">${p.equipe.map(personne).join("")}</div>`
+  const equipe = bloc("L'équipe", `<div class="personnes">${p.equipe.map(personne).join("")}</div>`
       + (p.encadrants.length ? `<h3 class="sous-titre">Encadrement</h3><div class="personnes">${p.encadrants.map(personne).join("")}</div>` : ""));
 
   const liens = p.liens.length ? `<p class="liens-projet">${p.liens.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.texte} ↗</a>`).join("")}</p>` : "";
 
   const entete = (t, i) => `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${t}</h1><p class="intro">${i}</p></section>`;
+  const cartesNum = liste => `<div class="objectifs">${liste.map((o, k) =>
+      `<div class="objectif"><span class="num">${String(k + 1).padStart(2, "0")}</span><b>${o.titre}</b><p>${o.texte}</p></div>`).join("")}</div>`;
+  const aVenir = t => `<div class="carte a-venir"><span aria-hidden="true">⏳</span><p>${t}</p></div>`;
+  const c = p.code, bo = p.boitier;
+
+  const code = entete(c.titre, c.intro)
+    + bloc("Ce que fait le programme", cartesNum(c.etapes))
+    + bloc("Bibliothèques", `<p class="pastilles">${c.bibliotheques.map(b => `<span>${b}</span>`).join("")}</p>`)
+    + bloc("Le code complet", `<div class="code-boite">
+        <div class="code-barre"><b>main.cpp</b><span>${c.version}</span><span class="espace"></span>
+          <button type="button" class="mini-btn" id="copier-code">Copier</button>
+          <a class="mini-btn" href="${c.fichier}" download>Télécharger</a>
+          <a class="mini-btn" href="${c.config}" download>platformio.ini</a></div>
+        <pre class="code" id="code-esp32"><code>Chargement du code…</code></pre></div>`);
+
+  const boitier = entete(bo.titre, bo.intro)
+    + bloc("Contraintes", cartesNum(bo.contraintes))
+    + bo.sections.map(x => bloc(x.titre, `<div class="carte prose"><p>${x.texte}</p></div>`)).join("");
+
   const contenus = {
-    contexte: intro + objectifs + calendrier,
-    capteur:  entete(p.capteur.titre, p.capteur.intro) + chiffres + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>`,
-    equipe:   entete(p.equipePage.titre, p.equipePage.intro) + equipe + liens,
+    contexte:   intro + objectifs + calendrier + equipe + liens,
+    capteur:    entete(p.capteur.titre, p.capteur.intro) + chiffres + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>`,
+    code,
+    boitier,
+    etalonnage: entete(p.etalonnage.titre, p.etalonnage.intro) + aVenir(p.etalonnage.aVenir),
+    resultats:  entete(p.resultats.titre, p.resultats.intro) + aVenir(p.resultats.aVenir),
   };
   const barre = `<nav class="sous-onglets" aria-label="Rubriques du projet">${p.onglets.map(o =>
     `<a href="#projet/${o.id}" data-sous="${o.id}">${o.nom}</a>`).join("")}</nav>`;
@@ -1064,11 +1158,48 @@ function construireProjet() {
     `<div class="panneau" id="panneau-${o.id}" hidden>${contenus[o.id] || ""}</div>`).join("");
 }
 
+// ---------- Onglet « Le code » : affichage du fichier avec couleurs et numéros de ligne ----------
+let codeTexte = null;
+function colorerCpp(texte) {
+  const echappe = t => t.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return texte.split("\n").map(ligne => {
+    if (/^\s*#/.test(ligne)) return `<span class="l"><span class="pre">${echappe(ligne)}</span></span>`;
+    let html = "", reste = ligne;
+    const motif = /("(?:\\.|[^"\\])*")|(\/\/.*$)/;      // chaîne "…" ou commentaire // …
+    let m;
+    while ((m = reste.match(motif))) {
+      html += echappe(reste.slice(0, m.index));
+      html += m[1] ? `<span class="str">${echappe(m[1])}</span>` : `<span class="com">${echappe(m[2])}</span>`;
+      reste = reste.slice(m.index + m[0].length);
+    }
+    return `<span class="l">${html + echappe(reste)}</span>`;
+  }).join("");                                      // chaque ligne est déjà un bloc
+}
+async function chargerCode() {
+  const el = document.getElementById("code-esp32");
+  if (!el || codeTexte !== null) return;
+  try {
+    const r = await fetch(CONFIG.projet.code.fichier, { cache: "no-cache" });
+    if (!r.ok) throw new Error("HTTP " + r.status);
+    codeTexte = await r.text();
+    el.innerHTML = `<code>${colorerCpp(codeTexte)}</code>`;
+  } catch (e) {
+    el.innerHTML = `<code>Impossible de charger ${CONFIG.projet.code.fichier} (${e.message}).</code>`;
+  }
+}
+document.addEventListener("click", async e => {
+  if (e.target.id !== "copier-code" || !codeTexte) return;
+  try { await navigator.clipboard.writeText(codeTexte); e.target.textContent = "Copié ✓"; }
+  catch (err) { e.target.textContent = "Copie impossible"; }
+  setTimeout(() => { e.target.textContent = "Copier"; }, 2000);
+});
+
 // Affiche un sous-onglet du projet (le premier si l'adresse n'en précise pas)
 function afficherSousOnglet(id) {
   const ids = CONFIG.projet.onglets.map(o => o.id);
   const actif = ids.includes(id) ? id : ids[0];
   ids.forEach(i => document.getElementById("panneau-" + i).hidden = i !== actif);
+  if (actif === "code") chargerCode();
   document.querySelectorAll(".sous-onglets a").forEach(a =>
     a.dataset.sous === actif ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current"));
   return actif;
