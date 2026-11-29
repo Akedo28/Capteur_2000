@@ -551,19 +551,32 @@ const CONFIG = {
 
     // --- Introduction (onglet Contexte) ---
     surtitre: "SAé 5.TI.02 · Projet tutoré · BUT3 Mesures Physiques",
-    titre: "Un capteur de qualité de l'air, du boîtier jusqu'au site web",
-    intro: "Dans le cadre de notre projet de troisième année de BUT Mesures Physiques à l'IUT d'Aix-Marseille, "
-         + "on nous a demandé de concevoir un capteur de qualité de l'air extérieur, étanche et intégré dans un boîtier.",
+    titre: "Concevoir un capteur de qualité de l'air aux côtés de professionnels",
+    intro: "Projet tutoré de troisième année du BUT Mesures Physiques de l'IUT d'Aix-Marseille, ce travail est mené "
+         + "avec <b>AirCarto</b>, société qui conçoit des capteurs open source de qualité de l'air, pour le compte "
+         + "d'<b>AtmoSud</b>, l'organisme qui surveille l'air de la région. Il nous place dans les conditions d'une vraie commande : "
+         + "un cahier des charges, des échéances, et des professionnels qui nous accompagnent du prototype jusqu'aux mesures sur le terrain.",
 
     // --- Onglet Contexte : le cadre du projet (change rarement) ---
     contexte: [
-      { titre: "La demande", texte: [
-        "AtmoSud, l'association qui surveille la qualité de l'air en région Sud, souhaite évaluer l'efficacité "
-      + "du système de ventilation de ses stations de mesure fixes. Pour cela, deux capteurs sont installés sur chaque station : "
-      + "l'un mesure l'air à l'intérieur, l'autre l'air à l'extérieur.",
-        "Notre groupe est chargé de l'<b>air extérieur</b>. À partir de la carte NebuleAir fournie par AirCarto, "
-      + "nous devions réaliser un capteur complet : lecture des sondes, signalisation par LED, envoi des mesures "
-      + "sur un serveur, interface de consultation et boîtier étanche.",
+      { titre: "La mission", texte: [
+        "AtmoSud souhaite évaluer l'efficacité du système de ventilation de ses stations de mesure fixes. "
+      + "Pour cela, deux capteurs sont installés sur chaque station étudiée : l'un mesure l'air à l'intérieur, l'autre l'air à l'extérieur. "
+      + "Notre groupe est chargé de l'<b>air extérieur</b>.",
+      ]},
+      { titre: "Ce qui est attendu", texte: [
+        "Au premier semestre, nous devons développer, avec l'appui d'AirCarto, un capteur fonctionnel à partir de la carte NebuleAir : "
+      + "lire le capteur de particules NextPM et la sonde BME280, signaler les seuils de pollution par des LED, se connecter au Wi-Fi, "
+      + "envoyer les mesures sur un serveur où elles sont mises en base, proposer une interface pour les consulter, "
+      + "et intégrer le tout dans un <b>boîtier étanche</b>. La chaîne de mesure est ensuite <b>étalonnée</b> en la comparant "
+      + "à une station de référence d'AtmoSud.",
+        "Au second semestre, le capteur est déployé sur les stations choisies par AtmoSud. Nous analysons alors les relevés "
+      + "pour conclure sur l'efficacité de la ventilation, et présentons nos résultats lors d'une soutenance.",
+      ]},
+      { titre: "Sur quoi nous sommes évalués", texte: [
+        "La qualité de la solution développée et de l'étalonnage, mais aussi la qualité de nos échanges avec les professionnels "
+      + "qui nous encadrent, notre travail et notre prise d'initiative. En fin de projet s'ajoutent les données ajustées, "
+      + "le rapport d'analyse et la soutenance.",
       ]},
     ],
     partenaires: [
