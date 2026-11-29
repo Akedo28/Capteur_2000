@@ -178,6 +178,12 @@
 
   /* ---------- Page projet ---------- */
   .texte-projet { max-width: 72ch; }
+  .journal { max-width: 72ch; }
+  .journal article { padding: 16px 0 16px 18px; border-left: 3px solid var(--accent-fond); }
+  .journal article + article { margin-top: 6px; }
+  .journal time { display: block; margin-bottom: 2px; font-size: 0.8rem; font-weight: 700; color: var(--accent); }
+  .journal h3 { margin: 0 0 6px; font-size: 1.05rem; }
+  .journal p { margin: 0; line-height: 1.7; }
   .texte-projet p { margin: 0 0 12px; line-height: 1.7; }
   .texte-projet p:last-child { margin-bottom: 0; }
   .liste-simple { margin: 0; padding-left: 20px; line-height: 1.8; }
@@ -479,6 +485,7 @@ const CONFIG = {
     // --- Sous-onglets de la page projet (id utilisé dans l'adresse : #projet/capteur…) ---
     onglets: [
       { id: "contexte",    nom: "Contexte" },
+      { id: "avancement",  nom: "Avancement" },
       { id: "capteur",     nom: "Le capteur" },
       { id: "code",        nom: "Le code" },
       { id: "boitier",     nom: "Le boîtier" },
@@ -546,10 +553,9 @@ const CONFIG = {
     surtitre: "SAé 5.TI.02 · Projet tutoré · BUT3 Mesures Physiques",
     titre: "Un capteur de qualité de l'air, du boîtier jusqu'au site web",
     intro: "Dans le cadre de notre projet de troisième année de BUT Mesures Physiques à l'IUT d'Aix-Marseille, "
-         + "on nous a demandé de concevoir un capteur de qualité de l'air extérieur, étanche et intégré dans un boîtier. "
-         + "Voici ce que nous avons réalisé, et la suite du projet.",
+         + "on nous a demandé de concevoir un capteur de qualité de l'air extérieur, étanche et intégré dans un boîtier.",
 
-    // --- Onglet Contexte : texte rédigé, une section = un titre + des paragraphes ---
+    // --- Onglet Contexte : le cadre du projet (change rarement) ---
     contexte: [
       { titre: "La demande", texte: [
         "AtmoSud, l'association qui surveille la qualité de l'air en région Sud, souhaite évaluer l'efficacité "
@@ -559,37 +565,40 @@ const CONFIG = {
       + "nous devions réaliser un capteur complet : lecture des sondes, signalisation par LED, envoi des mesures "
       + "sur un serveur, interface de consultation et boîtier étanche.",
       ]},
-      { titre: "Le boîtier", texte: [
-        "Nous avons conçu un boîtier <b>compact</b>, fabriqué en <b>impression 3D</b> et fermé par un <b>couvercle</b>. "
-      + "Il est <b>étanche</b>, pour protéger l'électronique de la pluie, tout en assurant la <b>circulation et l'évacuation de l'air</b> : "
-      + "le capteur de particules doit en effet être traversé par l'air extérieur pour mesurer correctement.",
-      ]},
-      { titre: "Le programme", texte: [
-        "La carte, équipée d'un processeur ESP32, lit deux capteurs : le <b>NextPM</b>, qui compte les particules fines "
-      + "(PM1, PM2.5 et PM10) grâce à un laser, et le <b>BME280</b>, qui mesure la température, l'humidité et la pression.",
-        "Nous avons vérifié que les mesures des deux capteurs sont bien acquises, puis qu'elles sont mises au format <b>JSON</b> "
-      + "et envoyées en Wi-Fi au <b>serveur d'AirCarto</b> toutes les 30 secondes. Le serveur date et enregistre chaque mesure.",
-      ]},
-      { titre: "Les LED", texte: [
-        "Deux LED, visibles sur le boîtier, indiquent le niveau de pollution selon les seuils de l'indice ATMO : "
-      + "celle de gauche pour les PM1 et PM2.5, celle de droite pour les PM10, du <b>vert</b> (bon) au <b>rouge</b> (très mauvais).",
-        "Elles signalent aussi l'état du capteur : elles clignotent en <b>rouge</b> si le capteur de particules est en panne, "
-      + "et en <b>bleu</b> tant que les mesures n'arrivent pas jusqu'au serveur, par exemple sans connexion Wi-Fi.",
-      ]},
-      { titre: "Le site", texte: [
-        "Ce site récupère les mesures enregistrées sur le serveur. L'onglet <b>Mesures</b> affiche la qualité de l'air en direct, "
-      + "les dernières valeurs, les moyennes sur la période choisie et les courbes de chaque grandeur, avec un export des données en CSV.",
-      ]},
-      { titre: "La suite", texte: [
-        "Le capteur va être installé à côté de la station de référence d'AtmoSud à Longchamp pour être <b>étalonné</b>, "
-      + "puis sur les stations étudiées. L'analyse des mesures permettra de conclure sur l'efficacité de leur ventilation.",
-      ]},
     ],
     partenaires: [
       { nom: "AtmoSud",    role: "Commanditaire · surveillance de la qualité de l'air", url: "https://www.atmosud.org" },
       { nom: "AirCarto",   role: "Matériel, serveur et accompagnement technique",       url: "https://aircarto.fr" },
       { nom: "IUT d'Aix-Marseille", role: "BUT Mesures Physiques · Saint-Jérôme",       url: "https://iut.univ-amu.fr" },
     ],
+
+    // --- Onglet Avancement : journal des tâches réalisées ---
+    // Pour ajouter une étape, copier une ligne { date, titre, texte }.
+    // date au format "AAAA-MM-JJ" (ou "" si inconnue) : les étapes datées sont triées, la plus récente en haut.
+    avancement: {
+      titre: "Avancement du projet",
+      intro: "Les étapes réalisées, mises à jour au fil des séances.",
+      prochaine: "Installation du capteur à côté de la station de référence d'AtmoSud à Longchamp pour l'<b>étalonner</b>, "
+               + "puis sur les stations étudiées. L'analyse des mesures permettra de conclure sur l'efficacité de leur ventilation.",
+      etapes: [
+        { date: "", titre: "Site de consultation des mesures", texte:
+          "Ce site récupère les mesures enregistrées sur le serveur. L'onglet <b>Mesures</b> affiche la qualité de l'air en direct, "
+        + "les dernières valeurs, les moyennes sur la période choisie et les courbes de chaque grandeur, avec un export des données en CSV." },
+        { date: "", titre: "LED d'état", texte:
+          "Deux LED, visibles sur le boîtier, indiquent le niveau de pollution selon les seuils de l'indice ATMO : celle de gauche pour "
+        + "les PM1 et PM2.5, celle de droite pour les PM10, du <b>vert</b> (bon) au <b>rouge</b> (très mauvais). Elles clignotent en "
+        + "<b>rouge</b> si le capteur de particules est en panne, et en <b>bleu</b> tant que les mesures n'arrivent pas jusqu'au serveur." },
+        { date: "", titre: "Envoi des mesures au serveur", texte:
+          "Les mesures sont mises au format <b>JSON</b> et envoyées en Wi-Fi au <b>serveur d'AirCarto</b> toutes les 30 secondes. "
+        + "Le serveur date et enregistre chaque mesure." },
+        { date: "", titre: "Acquisition des deux capteurs", texte:
+          "La carte, équipée d'un processeur ESP32, lit le <b>NextPM</b>, qui compte les particules fines (PM1, PM2.5 et PM10) grâce à un laser, "
+        + "et le <b>BME280</b>, qui mesure la température, l'humidité et la pression. Nous avons vérifié que les mesures des deux capteurs sont bien acquises." },
+        { date: "", titre: "Boîtier étanche", texte:
+          "Nous avons conçu un boîtier <b>compact</b>, fabriqué en <b>impression 3D</b> et fermé par un <b>couvercle</b>. Il est <b>étanche</b>, "
+        + "pour protéger l'électronique de la pluie, tout en assurant la <b>circulation et l'évacuation de l'air</b> jusqu'au capteur de particules." },
+      ],
+    },
 
     // --- Chiffres clés (bandeau sous l'intro) ---
     chiffres: [
@@ -1192,8 +1201,17 @@ function construireProjet() {
   const equipeSimple = bloc("L'équipe", `<div class="texte-projet"><ul class="liste-simple">${p.equipe.map(ligneP).join("")}</ul>`
       + (p.encadrants.length ? `<p class="sous-titre">Encadrement</p><ul class="liste-simple">${p.encadrants.map(ligneP).join("")}</ul>` : "") + `</div>`);
   const introContexte = `<section class="intro-projet"><p class="surtitre">${p.surtitre}</p><h1>${p.titre}</h1><p class="intro">${p.intro}</p></section>`;
+  const av = p.avancement;
+  const etapesTriees = av.etapes.map((e, k) => ({ ...e, k }))
+    .sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.k - b.k);   // datées d'abord, plus récente en haut
+  const dateLongue = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
+  const avancement = entete(av.titre, av.intro)
+    + (av.prochaine ? bloc("Prochaine étape", `<div class="texte-projet"><p>${av.prochaine}</p></div>`) : "")
+    + bloc("Étapes réalisées", `<div class="journal">${etapesTriees.map(e =>
+        `<article>${e.date ? `<time datetime="${e.date}">${dateLongue(e.date)}</time>` : ""}<h3>${e.titre}</h3><p>${e.texte}</p></article>`).join("")}</div>`);
   const contenus = {
     contexte:   introContexte + texteContexte + calendrier + equipeSimple + liens,
+    avancement,
     capteur:    entete(p.capteur.titre, p.capteur.intro) + chiffres + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>`,
     code,
     boitier,
