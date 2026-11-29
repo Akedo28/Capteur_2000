@@ -174,10 +174,84 @@
   .onglets a { color: var(--doux); text-decoration: none; border-radius: 999px; padding: 6px 16px; font-size: 0.95rem; }
   .onglets a:hover { color: var(--texte); }
   .onglets a[aria-current="page"] { background: var(--accent-fond); color: var(--accent); font-weight: 700; }
-  .onglets a:focus-visible, .marque:focus-visible, .projet a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .onglets a:focus-visible, .marque:focus-visible, .projet a:focus-visible, .partenaires a:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
   /* ---------- Page projet ---------- */
-  .projet header { display: block; }
+  .projet .rubrique { margin-top: 40px; }
+  .projet .sous { margin: -4px 0 14px; color: var(--doux); }
+  .intro-projet { padding: 8px 0 4px; }
+  .intro-projet h1 { max-width: 18ch; }
+  .intro-projet .surtitre { margin: 0 0 10px; color: var(--accent); font-weight: 700; font-size: 0.8rem; letter-spacing: 0.08em; text-transform: uppercase; }
+  .intro-projet .intro { max-width: 68ch; margin: 16px 0 0; font-size: 1.08rem; line-height: 1.6; color: var(--doux); }
+  .intro-projet .intro b { color: var(--texte); }
+  .partenaires { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+  .partenaires a {
+    display: grid; padding: 10px 14px; border-radius: 10px; text-decoration: none;
+    background: var(--carte); border: 1px solid var(--bord); color: var(--texte); transition: border-color 0.15s;
+  }
+  .partenaires a:hover { border-color: var(--accent); }
+  .partenaires span { font-size: 0.78rem; color: var(--doux); }
+  .chiffres {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1px; margin-top: 32px;
+    background: var(--bord); border: 1px solid var(--bord); border-radius: 12px; overflow: hidden;
+  }
+  .chiffres div { display: grid; gap: 4px; padding: 18px 20px; background: var(--carte); }
+  .chiffres b { font-size: 2rem; line-height: 1; color: var(--accent); }
+  .chiffres span { font-size: 0.85rem; color: var(--doux); }
+  .objectifs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+  .objectif { padding: 18px; border-radius: 12px; background: var(--carte); border: 1px solid var(--bord); }
+  .objectif .num { display: block; margin-bottom: 10px; font-size: 0.8rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+  .objectif b { font-size: 1.05rem; }
+  .objectif p { margin: 6px 0 0; font-size: 0.9rem; color: var(--doux); line-height: 1.5; }
+  .chaine { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; margin: 0; padding: 0; list-style: none; counter-reset: etape; }
+  .chaine li {
+    position: relative; display: grid; gap: 2px; padding: 14px 16px; border-radius: 12px;
+    background: var(--accent-fond); counter-increment: etape;
+  }
+  .chaine li::before { content: counter(etape); font-size: 0.75rem; font-weight: 700; color: var(--accent); }
+  .chaine li:not(:last-child)::after {
+    content: "→"; position: absolute; right: -11px; top: 50%; transform: translateY(-50%);
+    color: var(--accent); font-weight: 700; z-index: 1;
+  }
+  .chaine b { color: var(--texte); }
+  .chaine span { font-size: 0.82rem; color: var(--doux); }
+  .deux-colonnes { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .deux-colonnes > .bloc { min-width: 0; }
+  .deux-colonnes .carte { margin: 0; }
+  .materiel { display: grid; gap: 0; padding: 6px 20px; }
+  .ligne-mat { display: grid; gap: 2px; padding: 12px 0; }
+  .ligne-mat + .ligne-mat { border-top: 1px solid var(--bord); }
+  .ligne-mat span { font-size: 0.88rem; color: var(--doux); line-height: 1.5; }
+  .calendrier { margin: 0; padding: 0 0 0 4px; list-style: none; }
+  .calendrier li { position: relative; display: grid; grid-template-columns: 5.5rem 1fr; gap: 12px; padding: 0 0 18px 22px; }
+  .calendrier li::before {
+    content: ""; position: absolute; left: 0; top: 5px; width: 11px; height: 11px; border-radius: 50%;
+    background: var(--carte); border: 2px solid var(--bord);
+  }
+  .calendrier li:not(:last-child)::after { content: ""; position: absolute; left: 6px; top: 20px; bottom: 2px; width: 2px; background: var(--bord); }
+  .calendrier li.passe::before { background: var(--accent); border-color: var(--accent); }
+  .calendrier li.passe { color: var(--doux); }
+  .calendrier li.prochaine::before { border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-fond); }
+  .calendrier li.prochaine b::after { content: "à venir"; margin-left: 8px; padding: 1px 8px; border-radius: 999px; font-size: 0.72rem; background: var(--accent-fond); color: var(--accent); }
+  .calendrier time { font-weight: 700; font-variant-numeric: tabular-nums; }
+  .calendrier span { display: block; font-size: 0.85rem; color: var(--doux); }
+  .personnes { display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 12px; }
+  .personne { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 12px; background: var(--carte); border: 1px solid var(--bord); }
+  .personne b { display: block; }
+  .personne span:not(.avatar) { font-size: 0.82rem; color: var(--doux); }
+  .avatar {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--accent-fond); color: var(--accent); font-weight: 700; font-size: 0.9rem;
+  }
+  .sous-titre { margin: 20px 0 10px; font-size: 0.95rem; color: var(--doux); font-weight: 700; }
+  .liens-projet { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 36px 0 8px; }
+  .liens-projet a { font-weight: 700; text-underline-offset: 3px; }
+  @media (max-width: 760px) {
+    .chiffres { grid-template-columns: 1fr 1fr; }
+    .objectifs, .deux-colonnes { grid-template-columns: 1fr; }
+    .chaine { grid-template-columns: 1fr; }
+    .chaine li:not(:last-child)::after { content: "↓"; right: auto; left: 50%; top: auto; bottom: -15px; transform: translateX(-50%); }
+  }
   .prose p { margin: 0 0 8px; }
   .prose p:last-child { margin-bottom: 0; }
   .prose ul { margin: 0; padding-left: 20px; }
@@ -359,29 +433,70 @@ const CONFIG = {
   pageDeDepart: "mesures",                          // "mesures" ou "projet"
 
   projet: {
-    titre: "Le projet",
-    intro: "Concevoir une station de mesure de la qualité de l'air extérieur, de la carte électronique jusqu'à la visualisation des données.",
-    sections: [
-      { titre: "Objectifs", liste: [
-        "Lire les capteurs : particules PM1, PM2.5, PM10 (NextPM) ; température, humidité, pression (BME280)",
-        "Afficher le niveau de pollution sur les LED du boîtier",
-        "Se connecter au Wi-Fi et envoyer les mesures en HTTP au serveur AirCarto",
-        "Consulter les données sur cette interface : courbes, moyennes, export CSV",
-        "Concevoir un boîtier étanche qui laisse passer l'air",
-      ]},
-      { titre: "Matériel", liste: [
-        "Carte ESP32 modifiée par AirCarto (NebuleAir)",
-        "Capteur de particules NextPM (Tera Sensor), liaison Modbus",
-        "Capteur BME280 (I2C)",
-        "2 LED RGB adressables",
-        "Boîtier étanche : <i>à compléter</i>",
-      ]},
-      { titre: "Comment ça marche", texte:
-        "Toutes les 30 secondes, la carte lit les capteurs, met à jour les LED, puis envoie un JSON au serveur. "
-      + "Le serveur date et enregistre chaque mesure ; cette page les récupère et les affiche. "
-      + "Une mesure qui ne peut pas partir (pas de Wi-Fi) est perdue : elle apparaît comme un trou dans les courbes." },
+    // --- Introduction ---
+    surtitre: "SAé 5.TI.02 · Projet tutoré · BUT3 Mesures Physiques",
+    titre: "Mesurer l'air autour des stations d'AtmoSud",
+    intro: "AtmoSud, l'association qui surveille la qualité de l'air en région Sud, nous confie une mission : "
+         + "évaluer l'efficacité du système de ventilation de ses stations de mesure fixes. "
+         + "Pour chaque station, un groupe mesure l'air <b>à l'intérieur</b>, un autre l'air <b>à l'extérieur</b>. "
+         + "Notre groupe s'occupe de l'<b>air extérieur</b>, avec le capteur NebuleAir que nous avons programmé, "
+         + "mis en boîtier et relié à ce site.",
+    partenaires: [
+      { nom: "AtmoSud",    role: "Commanditaire · surveillance de la qualité de l'air", url: "https://www.atmosud.org" },
+      { nom: "AirCarto",   role: "Matériel, serveur et accompagnement technique",       url: "https://aircarto.fr" },
+      { nom: "IUT d'Aix-Marseille", role: "BUT Mesures Physiques · Saint-Jérôme",       url: "https://iut.univ-amu.fr" },
     ],
-    // Légende des LED (mettre leds: [] pour masquer la section)
+
+    // --- Chiffres clés (bandeau sous l'intro) ---
+    chiffres: [
+      { valeur: "3",     texte: "tailles de particules : PM1, PM2.5, PM10" },
+      { valeur: "6",     texte: "grandeurs mesurées en continu" },
+      { valeur: "30 s",  texte: "entre deux envois au serveur" },
+      { valeur: "2",     texte: "LED d'état visibles sur le boîtier" },
+    ],
+
+    // --- Objectifs (cahier des charges NebuleAir) ---
+    objectifs: [
+      { titre: "Mesurer",   texte: "Lire les particules fines avec le NextPM, la température, l'humidité et la pression avec le BME280." },
+      { titre: "Signaler",  texte: "Afficher le niveau de pollution sur les LED du boîtier, avec les seuils de l'indice ATMO." },
+      { titre: "Transmettre", texte: "Se connecter au Wi-Fi et envoyer chaque mesure en HTTP au serveur d'AirCarto." },
+      { titre: "Stocker",   texte: "Les mesures sont datées et enregistrées en base côté serveur." },
+      { titre: "Visualiser", texte: "Consulter les données sur ce site : valeurs en direct, courbes, moyennes et export CSV." },
+      { titre: "Protéger",  texte: "Concevoir un boîtier étanche pour une installation en extérieur, sans gêner la mesure." },
+    ],
+
+    // --- Chaîne de mesure (schéma en étapes) ---
+    chaine: [
+      { nom: "Capteurs",  detail: "NextPM + BME280" },
+      { nom: "ESP32",     detail: "lecture, LED, JSON" },
+      { nom: "Wi-Fi",     detail: "eduroam ou partage" },
+      { nom: "Serveur",   detail: "AirCarto, en base" },
+      { nom: "Ce site",   detail: "graphes et export" },
+    ],
+
+    // --- Matériel ---
+    materiel: [
+      { nom: "Carte NebuleAir", detail: "Carte AirCarto à processeur ESP32-WROOM-32U, programmée en C++ (PlatformIO)." },
+      { nom: "NextPM (Tera Sensor)", detail: "Un ventilateur aspire l'air, un laser compte les particules. PM1, PM2.5 et PM10 de 0 à 1000 µg/m³, liaison série Modbus." },
+      { nom: "BME280 (Bosch)", detail: "Température, humidité et pression, sur le bus I2C." },
+      { nom: "2 LED RGB WS2812", detail: "Niveau de pollution et état de la carte, visibles sur le boîtier." },
+      { nom: "Boîtier étanche", detail: "<i>À compléter : matériau, fabrication, test d'étanchéité.</i>" },
+    ],
+
+    // --- Calendrier (date au format AAAA-MM-JJ ; l'étape en cours est mise en avant) ---
+    calendrier: [
+      { date: "2026-09-28", titre: "Présentation du projet" },
+      { date: "2026-10-16", titre: "Développement avec AirCarto", detail: "Séances encadrées : capteurs, Wi-Fi, envoi au serveur" },
+      { date: "2026-11-18", titre: "Évaluation du prototype", detail: "Et test d'étanchéité du boîtier" },
+      { date: "2026-11-23", titre: "Déploiement à l'IUT", detail: "Premières mesures en conditions réelles" },
+      { date: "2026-12-01", titre: "Station de référence AtmoSud", detail: "Installation à Longchamp pour l'étalonnage, dépose le 14/12" },
+      { date: "2027-01-10", titre: "Étalonnage de la chaîne de mesure" },
+      { date: "2027-01-15", titre: "Mesures sur les stations étudiées", detail: "Jusqu'au 29/01" },
+      { date: "2027-02-06", titre: "Journée portes ouvertes de l'IUT" },
+      { date: "2027-02-17", titre: "Soutenance" },
+    ],
+
+    // --- Légende des LED (mettre leds: [] pour masquer) ---
     leds: [
       { couleur: "#2e9e6b", nom: "Vert",             sens: "Bon : PM2.5 sous 10 µg/m³, PM10 sous 20 µg/m³" },
       { couleur: "#e0c200", nom: "Jaune",            sens: "Moyen à dégradé : PM2.5 de 10 à 25, PM10 de 20 à 50" },
@@ -391,14 +506,22 @@ const CONFIG = {
       { couleur: "#2f6fdb", nom: "Bleu clignotant",  sens: "Données non envoyées : pas de Wi-Fi ou envoi refusé", clignote: true },
     ],
     noteLeds: "LED de gauche : le pire de PM1 et PM2.5. LED de droite : PM10.",
-    equipe: [   // une ligne par membre (mettre equipe: [] pour masquer)
-      { nom: "Prénom Nom", role: "Programme ESP32" },
-      { nom: "Prénom Nom", role: "Interface web" },
-      { nom: "Prénom Nom", role: "Boîtier étanche" },
+
+    // --- Équipe (une ligne par personne ; les initiales sont calculées toutes seules) ---
+    equipe: [
+      { nom: "Maxime Faucogney", role: "À compléter" },
+      { nom: "Prénom Nom", role: "À compléter" },
+      { nom: "Prénom Nom", role: "À compléter" },
+      { nom: "Prénom Nom", role: "À compléter" },
     ],
+    encadrants: [
+      { nom: "Paul Vuarambon", role: "AirCarto · développement de la solution" },
+      { nom: "Grégory Gille",  role: "AtmoSud · stratégie d'échantillonnage et étalonnage" },
+    ],
+
     liens: [
-      { texte: "GitHub du projet", url: "https://github.com/Akedo28/Capteur_2000" },
-      { texte: "AirCarto", url: "https://aircarto.fr" },
+      { texte: "Code et site sur GitHub", url: "https://github.com/Akedo28/Capteur_2000" },
+      { texte: "L'indice ATMO (Atmo France)", url: "https://www.atmo-france.org/article/lindice-atmo" },
     ],
   },
 };
@@ -865,18 +988,47 @@ majBoutonTheme();
 // ---------- Page projet (construite depuis CONFIG) ----------
 function construireProjet() {
   const p = CONFIG.projet;
-  const sections = p.sections.map(s => `<section class="carte prose"><h2>${s.titre}</h2>`
-    + (s.texte ? `<p>${s.texte}</p>` : "")
-    + (s.liste ? `<ul>${s.liste.map(x => `<li>${x}</li>`).join("")}</ul>` : "") + `</section>`).join("");
-  const leds = p.leds.length ? `<section class="carte"><h2>Signification des LED <span>sur le boîtier</span></h2><div class="leds">`
-    + p.leds.map(l => `<div class="led"><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><b>${l.nom}</b><span>${l.sens}</span></div>`).join("")
-    + `</div>${p.noteLeds ? `<p class="note">${p.noteLeds}</p>` : ""}</section>` : "";
-  const equipe = p.equipe.length ? `<section class="carte"><h2>L'équipe</h2><div class="equipe">`
-    + p.equipe.map(m => `<div class="membre"><b>${m.nom}</b><span>${m.role}</span></div>`).join("") + `</div></section>` : "";
-  const liens = p.liens.length ? `<section class="carte prose"><h2>Liens</h2><ul>`
-    + p.liens.map(l => `<li><a href="${l.url}" target="_blank" rel="noopener">${l.texte}</a></li>`).join("") + `</ul></section>` : "";
+  const bloc = (titre, contenu, sous = "") => `<section class="bloc"><h2 class="rubrique">${titre}</h2>${sous ? `<p class="sous">${sous}</p>` : ""}${contenu}</section>`;
+  const initiales = nom => nom.split(/\s+/).filter(Boolean).map(m => m[0]).slice(0, 2).join("").toUpperCase();
+  const personne = m => `<div class="personne"><span class="avatar" aria-hidden="true">${initiales(m.nom)}</span><div><b>${m.nom}</b><span>${m.role}</span></div></div>`;
+  const aujourdHui = new Date().toISOString().slice(0, 10);
+  const prochaine = p.calendrier.findIndex(e => e.date >= aujourdHui);   // première étape à venir
+  const dateFr = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "short" });
+
+  const intro = `<section class="intro-projet">
+      <p class="surtitre">${p.surtitre}</p>
+      <h1>${p.titre}</h1>
+      <p class="intro">${p.intro}</p>
+      <div class="partenaires">${p.partenaires.map(x => `<a href="${x.url}" target="_blank" rel="noopener"><b>${x.nom}</b><span>${x.role}</span></a>`).join("")}</div>
+    </section>`;
+
+  const chiffres = p.chiffres.length ? `<div class="chiffres">${p.chiffres.map(c => `<div><b>${c.valeur}</b><span>${c.texte}</span></div>`).join("")}</div>` : "";
+
+  const objectifs = bloc("Objectifs", `<div class="objectifs">${p.objectifs.map((o, k) =>
+      `<div class="objectif"><span class="num">${String(k + 1).padStart(2, "0")}</span><b>${o.titre}</b><p>${o.texte}</p></div>`).join("")}</div>`);
+
+  const chaine = bloc("La chaîne de mesure", `<ol class="chaine">${p.chaine.map(e =>
+      `<li><b>${e.nom}</b><span>${e.detail}</span></li>`).join("")}</ol>`, "Du capteur jusqu'à vos yeux, toutes les 30 secondes.");
+
+  const materiel = bloc("Le matériel", `<div class="carte materiel">${p.materiel.map(m =>
+      `<div class="ligne-mat"><b>${m.nom}</b><span>${m.detail}</span></div>`).join("")}</div>`);
+
+  const leds = p.leds.length ? bloc("Les LED du boîtier", `<div class="carte"><div class="leds">`
+      + p.leds.map(l => `<div class="led"><i class="${l.clignote ? "clignote" : ""}" style="background:${l.couleur}"></i><b>${l.nom}</b><span>${l.sens}</span></div>`).join("")
+      + `</div>${p.noteLeds ? `<p class="note">${p.noteLeds}</p>` : ""}</div>`) : "";
+
+  const calendrier = bloc("Calendrier", `<ol class="calendrier">${p.calendrier.map((e, k) => {
+      const etat = prochaine === -1 || k < prochaine ? "passe" : k === prochaine ? "prochaine" : "";
+      return `<li class="${etat}"><time datetime="${e.date}">${dateFr(e.date)}</time><div><b>${e.titre}</b>${e.detail ? `<span>${e.detail}</span>` : ""}</div></li>`;
+    }).join("")}</ol>`);
+
+  const equipe = bloc("L'équipe", `<div class="personnes">${p.equipe.map(personne).join("")}</div>`
+      + (p.encadrants.length ? `<h3 class="sous-titre">Encadrement</h3><div class="personnes">${p.encadrants.map(personne).join("")}</div>` : ""));
+
+  const liens = p.liens.length ? `<p class="liens-projet">${p.liens.map(l => `<a href="${l.url}" target="_blank" rel="noopener">${l.texte} ↗</a>`).join("")}</p>` : "";
+
   document.getElementById("vue-projet").innerHTML =
-    `<header><div><h1>${p.titre}</h1><p>${p.intro}</p></div></header>${sections}${leds}${equipe}${liens}`;
+    intro + chiffres + objectifs + chaine + `<div class="deux-colonnes">${materiel}${leds}</div>` + calendrier + equipe + liens;
 }
 
 // ---------- Navigation : #mesures, #projet ----------
