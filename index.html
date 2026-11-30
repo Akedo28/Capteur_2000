@@ -546,7 +546,7 @@ const CONFIG = {
         + "Le serveur les date et les enregistre, et ce site vient ensuite les lire pour les afficher dans l'onglet Mesures.",
         ]},
         { titre: "Les LED", texte: [
-          "Deux LED, visibles à travers le boîtier, donnent le niveau de pollution d'un coup d'œil. Celle de gauche suit le plus élevé des PM1 et PM2.5, "
+          "Deux LED donnent le niveau de pollution d'un coup d'œil. Elles ne sont pas encore visibles depuis l'extérieur du boîtier. Celle de gauche suit le plus élevé des PM1 et PM2.5, "
         + "celle de droite les PM10. Leur couleur suit les seuils de l'indice ATMO :",
         ]},
       ],
@@ -644,29 +644,30 @@ const CONFIG = {
     ],
     // --- Onglet Avancement : journal des tâches réalisées ---
     // Pour ajouter une étape, copier une ligne { date, titre, texte }.
-    // date au format "AAAA-MM-JJ" (ou "" si inconnue) : les étapes datées sont triées, la plus récente en haut.
+    // Les étapes s'affichent dans l'ordre de cette liste, numérotées de 1 (en haut) à la dernière : ajouter les nouvelles à la fin.
+    // date au format "AAAA-MM-JJ", ou "" si inconnue.
     avancement: {
       titre: "Avancement du projet",
       intro: "Les étapes réalisées, mises à jour au fil des séances.",
       prochaine: "Installation du capteur à côté de la station de référence d'AtmoSud à Longchamp pour l'étalonner, "
                + "puis sur les stations étudiées. L'analyse des mesures permettra de conclure sur l'efficacité de leur ventilation.",
       etapes: [
-        { date: "", titre: "Site de consultation des mesures", texte:
-          "Ce site récupère les mesures enregistrées sur le serveur. L'onglet Mesures affiche la qualité de l'air en direct, "
-        + "les dernières valeurs, les moyennes sur la période choisie et les courbes de chaque grandeur, avec un export des données en CSV." },
-        { date: "", titre: "LED d'état", texte:
-          "Deux LED, visibles sur le boîtier, indiquent le niveau de pollution selon les seuils de l'indice ATMO : celle de gauche pour "
-        + "les PM1 et PM2.5, celle de droite pour les PM10, du vert (bon) au rouge (très mauvais). Elles clignotent en "
-        + "rouge si le capteur de particules est en panne, et en bleu tant que les mesures n'arrivent pas jusqu'au serveur." },
+        { date: "", titre: "Boîtier étanche", texte:
+          "Nous avons conçu un boîtier compact, fabriqué en impression 3D et fermé par un couvercle. Il est étanche, "
+        + "pour protéger le circuit de l'humidité, tout en assurant la circulation et l'évacuation de l'air jusqu'au capteur de particules." },
+        { date: "", titre: "Acquisition des deux capteurs", texte:
+          "La carte, équipée d'un microcontrôleur ESP32, lit le NextPM, qui compte les particules fines (PM1, PM2.5 et PM10) grâce à un laser, "
+        + "et le BME280, qui mesure la température, l'humidité et la pression. Nous avons vérifié que les mesures des deux capteurs sont bien acquises." },
         { date: "", titre: "Envoi des mesures au serveur", texte:
           "Les mesures sont mises au format JSON et envoyées en Wi-Fi au serveur d'AirCarto toutes les 30 secondes. "
         + "Le serveur date et enregistre chaque mesure." },
-        { date: "", titre: "Acquisition des deux capteurs", texte:
-          "La carte, équipée d'un processeur ESP32, lit le NextPM, qui compte les particules fines (PM1, PM2.5 et PM10) grâce à un laser, "
-        + "et le BME280, qui mesure la température, l'humidité et la pression. Nous avons vérifié que les mesures des deux capteurs sont bien acquises." },
-        { date: "", titre: "Boîtier étanche", texte:
-          "Nous avons conçu un boîtier compact, fabriqué en impression 3D et fermé par un couvercle. Il est étanche, "
-        + "pour protéger l'électronique de la pluie, tout en assurant la circulation et l'évacuation de l'air jusqu'au capteur de particules." },
+        { date: "", titre: "LED d'état", texte:
+          "Deux LED indiquent le niveau de pollution selon les seuils de l'indice ATMO : celle de gauche pour "
+        + "les PM1 et PM2.5, celle de droite pour les PM10, du vert (bon) au rouge (très mauvais). Elles clignotent en "
+        + "rouge si le capteur de particules est en panne, et en bleu tant que les mesures n'arrivent pas jusqu'au serveur." },
+        { date: "", titre: "Site de consultation des mesures", texte:
+          "Ce site récupère les mesures enregistrées sur le serveur. L'onglet Mesures affiche la qualité de l'air en direct, "
+        + "les dernières valeurs, les moyennes sur la période choisie et les courbes de chaque grandeur, avec un export des données en CSV." },
       ],
     },
 
@@ -679,7 +680,6 @@ const CONFIG = {
       { titre: "Station de référence AtmoSud", detail: "Installation à Longchamp, à côté de la station de référence" },
       { titre: "Étalonnage de la chaîne de mesure" },
       { titre: "Mesures sur les stations étudiées" },
-      { titre: "Journée portes ouvertes de l'IUT" },
       { titre: "Soutenance" },
     ],
 
@@ -1195,13 +1195,12 @@ function construireProjet() {
 
   // Avancement
   const av = p.avancement;
-  const etapesTriees = av.etapes.map((e, k) => ({ ...e, k }))
-    .sort((a, b) => (b.date || "").localeCompare(a.date || "") || a.k - b.k);   // datées d'abord, plus récente en haut
+  const etapesTriees = av.etapes;   // ordre de la liste : étape 1 en haut
   const dateLongue = d => new Date(d + "T12:00:00").toLocaleDateString("fr-FR", { day: "numeric", month: "long", year: "numeric" });
   const avancement = entete(av.titre, av.intro)
     + (av.prochaine ? lignes([`<section class="carte carte-ligne carte-accent"><div class="carte-tete"><h2>Prochaine étape</h2></div><div class="carte-corps">${paragraphes([av.prochaine])}</div></section>`]) : "")
     + bloc("Étapes réalisées", lignes(etapesTriees.map((e, k) => carteTexte(e.titre, `<p>${e.texte}</p>`,
-        etapesTriees.length - k, e.date ? `<time class="date-etape" datetime="${e.date}">${dateLongue(e.date)}</time>` : ""))));
+        k + 1, e.date ? `<time class="date-etape" datetime="${e.date}">${dateLongue(e.date)}</time>` : ""))));
 
   // Le capteur : texte + légende des LED en simple liste
   const leds = `<ul class="leds-liste">${p.leds.map(l =>
