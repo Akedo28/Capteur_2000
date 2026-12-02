@@ -129,6 +129,30 @@
   .carte h2 span { color: var(--doux); font-weight: 400; }
 
   #qualite { display: flex; align-items: flex-start; gap: 14px; border-left: 6px solid var(--doux); }
+  .surtitre-mesures { margin: 0 0 4px; font-size: 0.8rem; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+  .marque span { display: grid; line-height: 1.2; }
+  .marque b { font-size: 1.1rem; letter-spacing: -0.01em; }
+  .marque small { font-size: 0.75rem; font-weight: 400; color: var(--doux); }
+  .etat-grille { display: grid; grid-template-columns: minmax(0, 1.25fr) repeat(2, minmax(0, 1fr)); gap: 16px; margin-bottom: 16px; }
+  .etat-grille > .carte { margin: 0; }
+  .etat-grille > #qualite[hidden] + .etat { grid-column: 1; }
+  .etat h2 { margin-bottom: 10px; }
+  .etat-tete { display: flex; align-items: center; gap: 8px; font-size: 1.15rem; }
+  .voyant { width: 10px; height: 10px; border-radius: 50%; background: var(--doux); flex: none; }
+  .voyant.ok { background: #2e9e6b; } .voyant.alerte { background: #f08a24; } .voyant.panne { background: #e5484d; }
+  .signal { display: flex; align-items: center; gap: 10px; margin: 10px 0 12px; font-size: 0.9rem; color: var(--doux); }
+  .barres { display: inline-flex; align-items: flex-end; gap: 3px; height: 16px; }
+  .barres i { width: 5px; border-radius: 1px; background: var(--bord); }
+  .barres i:nth-child(1) { height: 25%; } .barres i:nth-child(2) { height: 50%; } .barres i:nth-child(3) { height: 75%; } .barres i:nth-child(4) { height: 100%; }
+  .barres i.on { background: var(--accent); }
+  .etat-details { display: grid; gap: 6px; margin: 0; font-size: 0.88rem; }
+  .etat-details div { display: flex; justify-content: space-between; gap: 12px; }
+  .etat-details dt { color: var(--doux); } .etat-details dd { margin: 0; font-weight: 600; text-align: right; }
+  .etat-liste { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; font-size: 0.9rem; }
+  .etat-liste li { display: flex; align-items: center; gap: 8px; }
+  .etat-nom { flex: 1; min-width: 0; } .etat-nom small { color: var(--doux); }
+  .etat-val { font-weight: 600; text-align: right; }
+  .etat-note { display: block; margin-top: 12px; font-size: 0.78rem; color: var(--doux); line-height: 1.45; }
   #pastille { width: 16px; height: 16px; margin-top: 7px; border-radius: 50%; background: var(--doux); flex: none; }
   #qualite-texte { font-size: 1.3rem; font-weight: 700; }
   #qualite small { display: block; color: var(--doux); font-size: 0.8rem; }
@@ -374,6 +398,7 @@
     .led { align-items: flex-start; flex-wrap: wrap; }
     .duo { grid-template-columns: 1fr; }
     .valeurs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .etat-grille { grid-template-columns: 1fr; }
     h1 { font-size: 2.1rem; }
     .graphe, .duo .graphe { height: 240px; }
   }
@@ -383,7 +408,7 @@
 <div class="page">
 
 <nav class="nav" aria-label="Navigation principale">
-  <a class="marque" href="#mesures"><i></i><span id="nom-projet"></span></a>
+  <a class="marque" href="#mesures"><i></i><span><b id="nom-projet"></b><small>Capteur NebuleAir · BUT3 Mesures Physiques</small></span></a>
   <div class="nav-droite">
     <div class="onglets">
       <a href="#mesures" data-vue="mesures">Mesures</a>
@@ -399,8 +424,9 @@
 <main id="vue-mesures" hidden>
   <header>
     <div>
-      <h1>Capteur de qualité de l'air</h1>
-      <p>Mesures envoyées par la carte du groupe au serveur AirCarto.</p>
+      <p class="surtitre-mesures">Notre capteur de qualité de l'air extérieur</p>
+      <h1>Capteur2000</h1>
+      <p>Les mesures envoyées par Capteur2000 au serveur AirCarto, en direct.</p>
     </div>
   </header>
 
@@ -447,15 +473,8 @@
   </section>
 
 
-  <!-- Affiché à la place des mesures quand il n'y a rien sur la période choisie -->
-  <section class="carte vide" id="vide" hidden>
-    <h2 id="vide-titre">Aucune mesure sur cette période</h2>
-    <p id="vide-texte"></p>
-  </section>
-
-  <div id="contenu">
   <h2 class="rubrique">En ce moment</h2>
-
+  <div class="etat-grille">
   <section class="carte" id="qualite" hidden>
     <span id="pastille"></span>
     <div>
@@ -464,6 +483,37 @@
       <small>Niveau le plus élevé parmi PM1, PM2.5 et PM10 (<a href="https://www.atmo-france.org/article/lindice-atmo" target="_blank" rel="noopener" title="L'indice ATMO expliqué par Atmo France, avec le tableau des seuils">seuils ATMO</a>)</small>
     </div>
   </section>
+
+  <!-- Connexion Wi-Fi : tirée de la dernière mesure brute reçue (rssi, uptime) -->
+  <section class="carte etat" id="etat-wifi" aria-live="polite">
+    <h2>Connexion Wi-Fi</h2>
+    <div class="etat-tete"><span class="voyant" id="wifi-voyant"></span><b id="wifi-statut">Vérification…</b></div>
+    <div class="signal"><span class="barres" id="wifi-barres" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span id="wifi-signal">—</span></div>
+    <dl class="etat-details">
+      <div><dt>Dernière mesure</dt><dd id="wifi-derniere">—</dd></div>
+      <div><dt>Carte allumée depuis</dt><dd id="wifi-uptime">—</dd></div>
+    </dl>
+  </section>
+
+  <!-- Statut du capteur : déduit des champs présents dans la dernière mesure -->
+  <section class="carte etat" id="etat-capteur" aria-live="polite">
+    <h2>Statut du capteur</h2>
+    <ul class="etat-liste">
+      <li><span class="voyant" id="npm-voyant"></span><span class="etat-nom">NextPM <small>particules</small></span><span class="etat-val" id="npm-statut">—</span></li>
+      <li><span class="voyant" id="bme-voyant"></span><span class="etat-nom">BME280 <small>temp., humidité, pression</small></span><span class="etat-val" id="bme-statut">—</span></li>
+      <li><span class="voyant" id="envoi-voyant"></span><span class="etat-nom">Envoi au serveur</span><span class="etat-val" id="envoi-statut">—</span></li>
+    </ul>
+    <small class="etat-note">La cause d'une panne du NextPM (laser, ventilateur…) n'est pas transmise par la carte.</small>
+  </section>
+  </div>
+
+  <!-- Affiché à la place des mesures quand il n'y a rien sur la période choisie -->
+  <section class="carte vide" id="vide" hidden>
+    <h2 id="vide-titre">Aucune mesure sur cette période</h2>
+    <p id="vide-texte"></p>
+  </section>
+
+  <div id="contenu">
 
   <section class="carte">
     <h2>Dernière mesure <span id="heure-derniere"></span></h2>
@@ -523,7 +573,7 @@
 //  se modifie ici. Le texte accepte du HTML simple (<b>, <a href="…">, <br>).
 // =====================================================================
 const CONFIG = {
-  nomCourt: "NebuleAir · BUT3 Mesures Physiques",   // en haut à gauche et dans l'onglet du navigateur
+  nomCourt: "Capteur2000",                          // nom de notre capteur   // en haut à gauche et dans l'onglet du navigateur
   pageDeDepart: "mesures",                          // "mesures" ou "projet"
 
   projet: {
@@ -538,7 +588,7 @@ const CONFIG = {
       { id: "resultats",   nom: "Résultats" },
     ],
     capteur: {
-      titre: "Le capteur NebuleAir",
+      titre: "Capteur2000, notre capteur NebuleAir",
       intro: "Une carte électronique fournie par AirCarto, deux capteurs, deux LED et un boîtier étanche.",
       sections: [
         { titre: "La carte", texte: [
@@ -628,7 +678,8 @@ const CONFIG = {
     intro: "Projet tutoré de troisième année du BUT Mesures Physiques de l'IUT d'Aix-Marseille, ce travail est mené "
          + "avec AirCarto, société qui conçoit des capteurs open source de qualité de l'air, pour le compte "
          + "d'AtmoSud, l'organisme qui surveille l'air de la région. Il nous place dans les conditions d'une vraie commande : "
-         + "un cahier des charges, des échéances, et des professionnels qui nous accompagnent du prototype jusqu'aux mesures sur le terrain.",
+         + "un cahier des charges, des échéances, et des professionnels qui nous accompagnent du prototype jusqu'aux mesures sur le terrain. "
+         + "Notre capteur s'appelle Capteur2000.",
 
     // --- Onglet Contexte : le cadre du projet (change rarement) ---
     contexte: [
@@ -965,7 +1016,14 @@ function afficherDerniere(points) {
   // Qualité de l'air : le pire des niveaux PM1 / PM2.5 / PM10
   const bloc = document.getElementById("qualite");
   const niveaux = Object.keys(SEUILS).filter(c => aValeur(d, c)).map(c => ({ c, n: niveau(c, d[c]) }));
-  if (niveaux.length === 0) { bloc.hidden = true; return; }
+  if (niveaux.length === 0) {                 // pas de PM dans la dernière mesure : capteur de particules en erreur
+    document.getElementById("pastille").style.background = "";
+    bloc.style.borderLeftColor = "";
+    document.getElementById("qualite-texte").textContent = "Qualité de l'air indisponible";
+    document.getElementById("puces").innerHTML = `<span class="puce">Pas de mesure de particules dans la dernière mesure reçue</span>`;
+    bloc.hidden = false;
+    return;
+  }
   const pire = Math.max(...niveaux.map(x => x.n));
   document.getElementById("pastille").style.background = NIVEAUX[pire][1];
   bloc.style.borderLeftColor = NIVEAUX[pire][1];
@@ -1082,7 +1140,67 @@ async function afficherDerniereReception(num) {
   } catch (e) { /* pas grave : on laisse juste le titre */ }
 }
 
+// ---------- En ce moment : connexion Wi-Fi et statut du capteur ----------
+// Lu sur les mesures BRUTES (sans moyenne) des 30 dernières minutes : la carte envoie toutes les 30 s.
+const dureeTexte = s => {
+  s = Math.max(0, Math.round(s));
+  const j = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60);
+  return j ? `${j} j ${h} h` : h ? `${h} h ${m} min` : m ? `${m} min` : `${s} s`;
+};
+const qualiteSignal = rssi =>          // RSSI en dBm -> nombre de barres et qualité
+  rssi >= -55 ? [4, "excellent"] : rssi >= -67 ? [3, "bon"] : rssi >= -75 ? [2, "moyen"] : rssi >= -85 ? [1, "faible"] : [0, "très faible"];
+function voyant(id, etat) { document.getElementById(id).className = "voyant " + (etat || ""); }
+function texte(id, t) { document.getElementById(id).textContent = t; }
+
+async function majEtat() {
+  const params = new URLSearchParams({ key: CLE, start: "-30m" });
+  if (DEVICE_ID) params.set("device_id", DEVICE_ID);
+  let d = null, derniere = null;
+  try {
+    const r = await fetch("https://api.aircarto.fr/iut-amu/data?" + params);
+    const json = await r.json();
+    if (json.ok && json.points.length) d = json.points[json.points.length - 1];
+    if (!d) {                            // rien depuis 30 min : quand la carte a-t-elle parlé pour la dernière fois ?
+      const anciens = await chargerMesures({ start: "-31d", freq: "1h" });
+      if (anciens.length) derniere = anciens[anciens.length - 1].time;
+    }
+  } catch (e) {
+    texte("wifi-statut", "Serveur injoignable"); voyant("wifi-voyant", "alerte");
+    console.error("Statut : " + e.message);
+    return;
+  }
+
+  const age = d ? (Date.now() - new Date(d.time).getTime()) / 1000 : null;
+  const enLigne = d && age < 180, instable = d && !enLigne;   // un envoi toutes les 30 s : 3 min sans rien = anormal
+  // Connexion Wi-Fi
+  texte("wifi-statut", enLigne ? "En ligne" : instable ? "Connexion instable" : "Hors ligne");
+  voyant("wifi-voyant", enLigne ? "ok" : instable ? "alerte" : "panne");
+  texte("wifi-derniere", d ? `il y a ${dureeTexte(age)}`
+    : derniere ? new Date(derniere).toLocaleString("fr-FR", { dateStyle: "short", timeStyle: "short" }) : "plus d'un mois");
+  if (d && aValeur(d, "rssi")) {
+    const [n, mot] = qualiteSignal(d.rssi);
+    document.querySelectorAll("#wifi-barres i").forEach((b, k) => b.classList.toggle("on", k < n));
+    texte("wifi-signal", `Signal ${mot} · ${Math.round(d.rssi)} dBm`);
+  } else {
+    document.querySelectorAll("#wifi-barres i").forEach(b => b.classList.remove("on"));
+    texte("wifi-signal", "Signal inconnu");
+  }
+  texte("wifi-uptime", d && aValeur(d, "uptime") ? dureeTexte(d.uptime) : "—");
+
+  // Statut du capteur : un champ absent = capteur en erreur ou qui ne répond pas
+  if (!d) {
+    ["npm", "bme"].forEach(c => { voyant(c + "-voyant", ""); texte(c + "-statut", "Inconnu"); });
+    voyant("envoi-voyant", "panne"); texte("envoi-statut", "Interrompu");
+    return;
+  }
+  const npm = ["pm1", "pm25", "pm10"].some(c => aValeur(d, c)), bme = ["temp", "hum", "pressure"].some(c => aValeur(d, c));
+  voyant("npm-voyant", npm ? "ok" : "panne"); texte("npm-statut", npm ? "OK" : "En erreur");
+  voyant("bme-voyant", bme ? "ok" : "panne"); texte("bme-statut", bme ? "OK" : "Absent");
+  voyant("envoi-voyant", enLigne ? "ok" : "alerte"); texte("envoi-statut", enLigne ? "OK" : "Irrégulier");
+}
+
 async function rafraichir() {
+  majEtat();
   const num = ++requete;
   FEN = fenetre();
   try {
@@ -1094,6 +1212,7 @@ async function rafraichir() {
     if (points.length === 0) {
       dernierPoints = [];                         // rien à exporter
       contenu.hidden = true;                      // on cache les anciennes valeurs et courbes
+      document.getElementById("qualite").hidden = true;
       vide.hidden = false;
       document.getElementById("vide-titre").textContent = "Aucune mesure sur " + PERIODE_TEXTE(periodeCourante);
       document.getElementById("vide-texte").textContent = "";
