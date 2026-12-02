@@ -188,11 +188,14 @@
   .duo > .carte { margin: 0; min-width: 0; }
   .duo:has(> .carte[hidden]) { grid-template-columns: 1fr; }   /* un seul graphe : toute la largeur */
   .duo .graphe { height: 240px; }
-  .ref-grille { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 20px; }
+  .ref-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }   /* un graphe par ligne */
   .ref-bloc[hidden] { display: none; }
-  .ref-bloc h3 { margin: 0 0 6px; font-size: 0.95rem; }
-  .ref-bloc .graphe { height: 240px; }
-  .ref-ecart { margin: 8px 0 0; font-size: 0.85rem; color: var(--doux); }
+  .ref-bloc { padding: 18px 0; border-top: 1px solid var(--bord); }
+  .ref-bloc:first-child { border-top: 0; padding-top: 4px; }
+  .ref-bloc h3 { margin: 0 0 6px; font-size: 1rem; text-align: center; }
+  .ref-bloc .graphe { height: 260px; }
+  .ref-ecart { margin: 10px 0 0; font-size: 0.88rem; color: var(--doux); text-align: center; }
+  #ref-note { text-align: center; }
   .ref-ecart b { color: var(--texte); }
 
   /* ---------- Navigation entre les pages ---------- */
@@ -1209,7 +1212,7 @@ async function majReference() {
         responsive: true, maintainAspectRatio: false,
         interaction: { mode: "index", intersect: false },
         plugins: {
-          legend: { align: "start", labels: { color: texte, usePointStyle: true, boxWidth: 8, padding: 16 } },
+          legend: { align: "center", labels: { color: texte, usePointStyle: true, boxWidth: 8, padding: 16 } },
           tooltip: {
             padding: 10, cornerRadius: 8, filter: x => x.parsed.y !== null,
             callbacks: {
@@ -1229,7 +1232,8 @@ async function majReference() {
               axe.ticks = ticks;
             },
           },
-          y: { beginAtZero: true, grid: { color: css("--grille") }, ticks: { color: texte }, border: { display: false } },
+          y: { beginAtZero: true, grid: { color: css("--grille") }, ticks: { color: texte }, border: { display: false },
+               afterFit: axe => { axe.width = 44; } },   // même largeur d'axe partout : les graphes restent alignés
         },
       },
     });
