@@ -188,6 +188,16 @@
   .duo > .carte { margin: 0; min-width: 0; }
   .duo:has(> .carte[hidden]) { grid-template-columns: 1fr; }   /* un seul graphe : toute la largeur */
   .duo .graphe { height: 240px; }
+  /* Grandes parties de la page Mesures */
+  #vue-mesures header.partie { display: flex; flex-wrap: nowrap; justify-content: flex-start; align-items: center; gap: 16px;
+    margin: 40px 0 16px; padding: 24px 0 0; border-top: 2px solid var(--bord); text-align: left; }
+  .partie > div { flex: 1; min-width: 0; }
+  .partie-num {
+    display: grid; place-items: center; flex: none; width: 40px; height: 40px; border-radius: 50%;
+    background: var(--accent); color: var(--carte); font-weight: 700; font-size: 1.15rem;
+  }
+  .partie h2 { margin: 0; font-size: 1.45rem; letter-spacing: -0.01em; }
+  .partie p { margin: 2px 0 0; color: var(--doux); font-size: 0.92rem; }
   .ref-grille { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0; }   /* un graphe par ligne */
   .ref-bloc[hidden] { display: none; }
   .ref-bloc { padding: 18px 0; border-top: 1px solid var(--bord); }
@@ -532,7 +542,12 @@
     <div class="valeurs" id="valeurs"></div>
   </section>
 
-  <h2 class="rubrique">Sur la période</h2>
+  <!-- ===== Partie 1 : les mesures de Capteur2000 ===== -->
+  <header class="partie">
+    <span class="partie-num">1</span>
+    <div><h2>Les mesures de Capteur2000</h2>
+    <p>Moyennes et courbes sur la période choisie : particules, puis humidité et pression.</p></div>
+  </header>
 
   <section class="carte">
     <h2>Moyenne <span id="titre-moyenne"></span></h2>
@@ -542,19 +557,6 @@
   <section class="carte" id="carte-pm">
     <h2>Particules <span>µg/m³</span></h2>
     <div class="graphe"><canvas id="graphe-pm"></canvas></div>
-  </section>
-
-  <!-- Comparaison avec la station de référence AtmoSud (moyennes horaires des deux côtés) -->
-  <section class="carte" id="carte-ref">
-    <h2>Comparaison avec la station de référence <span>AtmoSud · Marseille-Longchamp · moyennes sur 15 min</span></h2>
-    <p class="ref-info" id="ref-info">Comparaison possible depuis le <b>mardi 1<sup>er</sup> décembre 2026 à 14 h 08</b>, quand Capteur2000 a été installé à côté de la station de Longchamp. Avant cette date, les deux capteurs n'étaient pas au même endroit : leurs mesures ne sont pas comparables et ne sont pas affichées ici.</p>
-    <div class="ref-grille" id="ref-grille">
-      <div class="ref-bloc" id="ref-bloc-pm1"><h3>PM1 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm1"></canvas></div><p class="ref-ecart" id="ref-ecart-pm1"></p></div>
-      <div class="ref-bloc" id="ref-bloc-pm25"><h3>PM2.5 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm25"></canvas></div><p class="ref-ecart" id="ref-ecart-pm25"></p></div>
-      <div class="ref-bloc" id="ref-bloc-pm10"><h3>PM10 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm10"></canvas></div><p class="ref-ecart" id="ref-ecart-pm10"></p></div>
-      <div class="ref-bloc" id="ref-bloc-temp"><h3>Température <small>°C</small></h3><div class="graphe"><canvas id="graphe-ref-temp"></canvas></div><p class="ref-ecart" id="ref-ecart-temp"></p></div>
-    </div>
-    <p class="note" id="ref-note">Chargement des données de la station…</p>
   </section>
 
   <div class="duo">
@@ -574,6 +576,26 @@
       <div class="graphe"><canvas id="graphe-co2"></canvas></div>
     </section>
   </div>
+
+  <!-- ===== Partie 2 : comparaison avec la station de référence ===== -->
+  <header class="partie">
+    <span class="partie-num">2</span>
+    <div><h2>Comparaison avec la station de référence</h2>
+    <p>Capteur2000 face à la station AtmoSud de Marseille-Longchamp, installée au même endroit.</p></div>
+  </header>
+
+  <!-- Comparaison avec la station de référence AtmoSud (moyennes sur 15 min des deux côtés) -->
+  <section class="carte" id="carte-ref">
+    <h2>Capteur2000 et station Marseille-Longchamp <span>moyennes sur 15 min</span></h2>
+    <p class="ref-info" id="ref-info">Comparaison possible depuis le <b>mardi 1<sup>er</sup> décembre 2026 à 14 h 08</b>, quand Capteur2000 a été installé à côté de la station de Longchamp. Avant cette date, les deux capteurs n'étaient pas au même endroit : leurs mesures ne sont pas comparables et ne sont pas affichées ici.</p>
+    <div class="ref-grille" id="ref-grille">
+      <div class="ref-bloc" id="ref-bloc-pm1"><h3>PM1 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm1"></canvas></div><p class="ref-ecart" id="ref-ecart-pm1"></p></div>
+      <div class="ref-bloc" id="ref-bloc-pm25"><h3>PM2.5 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm25"></canvas></div><p class="ref-ecart" id="ref-ecart-pm25"></p></div>
+      <div class="ref-bloc" id="ref-bloc-pm10"><h3>PM10 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm10"></canvas></div><p class="ref-ecart" id="ref-ecart-pm10"></p></div>
+      <div class="ref-bloc" id="ref-bloc-temp"><h3>Température <small>°C</small></h3><div class="graphe"><canvas id="graphe-ref-temp"></canvas></div><p class="ref-ecart" id="ref-ecart-temp"></p></div>
+    </div>
+    <p class="note" id="ref-note">Chargement des données de la station…</p>
+  </section>
   </div>
 </main>
 
