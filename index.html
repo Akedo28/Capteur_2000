@@ -193,6 +193,7 @@
   .ref-bloc { padding: 18px 0; border-top: 1px solid var(--bord); }
   .ref-bloc:first-child { border-top: 0; padding-top: 4px; }
   .ref-bloc h3 { margin: 0 0 6px; font-size: 1rem; text-align: center; }
+  .ref-bloc h3 small { font-weight: 400; color: var(--doux); }
   .ref-bloc .graphe { height: 260px; }
   .ref-ecart { margin: 10px 0 0; font-size: 0.88rem; color: var(--doux); text-align: center; }
   #ref-note { text-align: center; }
@@ -543,11 +544,12 @@
 
   <!-- Comparaison avec la station de référence AtmoSud (moyennes horaires des deux côtés) -->
   <section class="carte" id="carte-ref">
-    <h2>Comparaison avec la station de référence <span>AtmoSud · Marseille-Longchamp · moyennes sur 15 min, µg/m³</span></h2>
+    <h2>Comparaison avec la station de référence <span>AtmoSud · Marseille-Longchamp · moyennes sur 15 min</span></h2>
     <div class="ref-grille" id="ref-grille">
-      <div class="ref-bloc" id="ref-bloc-pm1"><h3>PM1</h3><div class="graphe"><canvas id="graphe-ref-pm1"></canvas></div><p class="ref-ecart" id="ref-ecart-pm1"></p></div>
-      <div class="ref-bloc" id="ref-bloc-pm25"><h3>PM2.5</h3><div class="graphe"><canvas id="graphe-ref-pm25"></canvas></div><p class="ref-ecart" id="ref-ecart-pm25"></p></div>
-      <div class="ref-bloc" id="ref-bloc-pm10"><h3>PM10</h3><div class="graphe"><canvas id="graphe-ref-pm10"></canvas></div><p class="ref-ecart" id="ref-ecart-pm10"></p></div>
+      <div class="ref-bloc" id="ref-bloc-pm1"><h3>PM1 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm1"></canvas></div><p class="ref-ecart" id="ref-ecart-pm1"></p></div>
+      <div class="ref-bloc" id="ref-bloc-pm25"><h3>PM2.5 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm25"></canvas></div><p class="ref-ecart" id="ref-ecart-pm25"></p></div>
+      <div class="ref-bloc" id="ref-bloc-pm10"><h3>PM10 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm10"></canvas></div><p class="ref-ecart" id="ref-ecart-pm10"></p></div>
+      <div class="ref-bloc" id="ref-bloc-temp"><h3>Température <small>°C</small></h3><div class="graphe"><canvas id="graphe-ref-temp"></canvas></div><p class="ref-ecart" id="ref-ecart-temp"></p></div>
     </div>
     <p class="note" id="ref-note">Chargement des données de la station…</p>
   </section>
@@ -1142,7 +1144,9 @@ document.getElementById("csv").addEventListener("click", exporterCsv);
 const REF = { station: "FR03043", nom: "Marseille-Longchamp" };
 const HEURE = 3600e3, PAS_REF = 15 * 60e3;   // pas commun : 15 minutes
 const isoAtmo = t => new Date(t).toISOString().slice(0, 19) + "+0000";
-const champRef = label => (label.match(/\((PM[\d.]+)\)/) || [])[1] === "PM2.5" ? "pm25"
+const CHAMPS_REF = ["pm1", "pm25", "pm10", "temp"];
+const UNITE_REF = { pm1: "µg/m³", pm25: "µg/m³", pm10: "µg/m³", temp: "°C" };
+const champRef = label => /température/i.test(label) ? "temp" : (label.match(/\((PM[\d.]+)\)/) || [])[1] === "PM2.5" ? "pm25"
   : (label.match(/\((PM[\d.]+)\)/) || [])[1] === "PM10" ? "pm10"
   : (label.match(/\((PM[\d.]+)\)/) || [])[1] === "PM1" ? "pm1" : null;
 let requeteRef = 0;
@@ -1153,11 +1157,14 @@ async function chargerReference(debut, fin) {
     date_debut: isoAtmo(debut), date_fin: isoAtmo(fin),
     temporalite: "quart-horaire", metadata: "false", max_one_year: "false", format: "json", download: "false",
   });
-  const r = await fetch("https://api.atmosud.org/observations/stations/mesures?" + params);
-  if (!r.ok) throw new Error("HTTP " + r.status);
-  const json = await r.json();
-  const parChamp = { pm1: new Map(), pm25: new Map(), pm10: new Map() };
-  for (const m of json.mesures || []) {
+  const url = "https://api.atmosud.org/observations/stations/mesures?";
+  const meteo = new URLSearchParams(params); meteo.set("nom_polluant", "TC");   // température ambiante (code 54)
+  const reponses = await Promise.all([fetch(url + params), fetch(url + meteo)]);
+  if (!reponses[0].ok) throw new Error("HTTP " + reponses[0].status);
+  const mesures = (await reponses[0].json()).mesures || [];
+  if (reponses[1].ok) mesures.push(...((await reponses[1].json()).mesures || []));   // température : facultative
+  const parChamp = { pm1: new Map(), pm25: new Map(), pm10: new Map(), temp: new Map() };
+  for (const m of mesures) {
     const c = champRef(m.label_polluant || "");
     if (c && typeof m.valeur === "number") parChamp[c].set(new Date(m.date_debut).getTime(), m.valeur);
   }
@@ -1169,11 +1176,11 @@ async function chargerNosMoyennes15min(debut, fin) {
   if (DEVICE_ID) params.set("device_id", DEVICE_ID);
   const json = await (await fetch("https://api.aircarto.fr/iut-amu/data?" + params)).json();
   if (!json.ok) throw new Error(json.message);
-  const parChamp = { pm1: new Map(), pm25: new Map(), pm10: new Map() };
+  const parChamp = { pm1: new Map(), pm25: new Map(), pm10: new Map(), temp: new Map() };
   for (const p of json.points) {
     const t = new Date(p.time).getTime();
     if (t % PAS_REF !== 0) continue;             // quart d'heure incomplet (le dernier, en cours) : écarté
-    for (const c of ["pm1", "pm25", "pm10"]) if (aValeur(p, c)) parChamp[c].set(t - PAS_REF, p[c]);   // fin -> début du quart d'heure
+    for (const c of CHAMPS_REF) if (aValeur(p, c)) parChamp[c].set(t - PAS_REF, p[c]);   // fin -> début du quart d'heure
   }
   return parChamp;
 }
@@ -1187,15 +1194,15 @@ async function majReference() {
     [ref, nous] = await Promise.all([chargerReference(debut, fin), chargerNosMoyennes15min(debut, fin)]);
   } catch (e) {
     if (num !== requeteRef) return;
-    ["pm1", "pm25", "pm10"].forEach(c => document.getElementById("ref-bloc-" + c).hidden = true);
+    CHAMPS_REF.forEach(c => document.getElementById("ref-bloc-" + c).hidden = true);
     note.textContent = "Données de la station de référence indisponibles pour le moment.";
     console.error("Référence AtmoSud : " + e.message);
     return;
   }
   if (num !== requeteRef) return;
   let affiches = 0;
-  for (const c of ["pm1", "pm25", "pm10"]) {
-    const bloc = document.getElementById("ref-bloc-" + c), id = "graphe-ref-" + c;
+  for (const c of CHAMPS_REF) {
+    const bloc = document.getElementById("ref-bloc-" + c), id = "graphe-ref-" + c, u = UNITE_REF[c];
     if (graphes[id]) { graphes[id].destroy(); delete graphes[id]; }
     if (ref[c].size === 0) { bloc.hidden = true; continue; }   // la station ne mesure pas ce polluant
     bloc.hidden = false; affiches++;
@@ -1218,7 +1225,7 @@ async function majReference() {
             callbacks: {
               title: x => { const t = x[0].parsed.x, h = { hour: "2-digit", minute: "2-digit" };
                 return `${new Date(t).toLocaleString("fr-FR", { weekday: "short", day: "2-digit", ...h })} – ${new Date(t + PAS_REF).toLocaleTimeString("fr-FR", h)}`; },
-              label: x => `${x.dataset.label} : ${x.parsed.y.toFixed(1)} µg/m³`,
+              label: x => `${x.dataset.label} : ${x.parsed.y.toFixed(1)} ${u}`,
             },
           },
         },
@@ -1232,7 +1239,7 @@ async function majReference() {
               axe.ticks = ticks;
             },
           },
-          y: { beginAtZero: true, grid: { color: css("--grille") }, ticks: { color: texte }, border: { display: false },
+          y: { beginAtZero: c !== "temp", grid: { color: css("--grille") }, ticks: { color: texte }, border: { display: false },
                afterFit: axe => { axe.width = 44; } },   // même largeur d'axe partout : les graphes restent alignés
         },
       },
@@ -1242,11 +1249,11 @@ async function majReference() {
     const ecart = communes.length ? communes.reduce((s, t) => s + nous[c].get(t) - ref[c].get(t), 0) / communes.length : null;
     document.getElementById("ref-ecart-" + c).innerHTML = ecart === null
       ? "Aucun quart d'heure mesuré en même temps par les deux sur cette période."
-      : `<b>${communes.length} quarts d'heure</b> comparés (${dureeTexte(communes.length * 900)}) · Capteur2000 mesure en moyenne <b>${ecart >= 0 ? "+" : ""}${ecart.toFixed(1)} µg/m³</b> par rapport à la référence.`;
+      : `<b>${communes.length} quarts d'heure</b> comparés (${dureeTexte(communes.length * 900)}) · Capteur2000 mesure en moyenne <b>${ecart >= 0 ? "+" : ""}${ecart.toFixed(1)} ${u}</b> par rapport à la référence.`;
   }
   note.textContent = affiches
     ? `Les deux courbes sont des moyennes sur 15 minutes, alignées sur le même quart d'heure. Les données de la station sont publiées par AtmoSud avec un délai : les dernières heures peuvent manquer.`
-    : "La station de référence n'a publié aucune mesure de particules sur cette période.";
+    : "La station de référence n'a publié aucune mesure sur cette période.";
 }
 
 function afficher(points) {
