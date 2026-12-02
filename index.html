@@ -555,21 +555,17 @@
   </section>
 
   <div class="duo">
-    <section class="carte" id="carte-temp">
-      <h2>Température <span>°C</span></h2>
-      <div class="graphe"><canvas id="graphe-temp"></canvas></div>
-    </section>
     <section class="carte" id="carte-hum">
       <h2>Humidité <span>%</span></h2>
       <div class="graphe"><canvas id="graphe-hum"></canvas></div>
     </section>
-  </div>
-
-  <div class="duo">
     <section class="carte" id="carte-pression">
       <h2>Pression <span>hPa</span></h2>
       <div class="graphe"><canvas id="graphe-pression"></canvas></div>
     </section>
+  </div>
+
+  <div class="duo">
     <section class="carte" id="carte-co2">
       <h2>CO₂ <span>ppm</span></h2>
       <div class="graphe"><canvas id="graphe-co2"></canvas></div>
@@ -830,7 +826,6 @@ const COULEUR = { pm1: "--c1", pm25: "--c2", pm10: "--c3", temp: "--c2", hum: "-
 // Un graphe = un canvas, sa carte, et les champs dessinés dedans
 const GRAPHES = [
   { canvas: "graphe-pm",   carte: "carte-pm",   champs: ["pm1", "pm25", "pm10"] },
-  { canvas: "graphe-temp", carte: "carte-temp", champs: ["temp"] },
   { canvas: "graphe-hum",  carte: "carte-hum",  champs: ["hum"] },
   { canvas: "graphe-pression", carte: "carte-pression", champs: ["pressure"] },
   { canvas: "graphe-co2",  carte: "carte-co2",  champs: ["co2"] },
