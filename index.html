@@ -198,6 +198,8 @@
   .ref-ecart { margin: 10px 0 0; font-size: 0.88rem; color: var(--doux); text-align: center; }
   #ref-note { text-align: center; }
   .ref-ecart b { color: var(--texte); }
+  .ref-info { margin: 0 0 8px; padding: 10px 14px; border-radius: 8px; background: var(--accent-fond); font-size: 0.88rem; line-height: 1.55; }
+  .ref-info b { color: var(--accent); }
 
   /* ---------- Navigation entre les pages ---------- */
   .nav { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 28px; }
@@ -545,6 +547,7 @@
   <!-- Comparaison avec la station de référence AtmoSud (moyennes horaires des deux côtés) -->
   <section class="carte" id="carte-ref">
     <h2>Comparaison avec la station de référence <span>AtmoSud · Marseille-Longchamp · moyennes sur 15 min</span></h2>
+    <p class="ref-info" id="ref-info">Comparaison possible depuis le <b>mardi 1<sup>er</sup> décembre 2026 à 14 h 08</b>, quand Capteur2000 a été installé à côté de la station de Longchamp. Avant cette date, les deux capteurs n'étaient pas au même endroit : leurs mesures ne sont pas comparables et ne sont pas affichées ici.</p>
     <div class="ref-grille" id="ref-grille">
       <div class="ref-bloc" id="ref-bloc-pm1"><h3>PM1 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm1"></canvas></div><p class="ref-ecart" id="ref-ecart-pm1"></p></div>
       <div class="ref-bloc" id="ref-bloc-pm25"><h3>PM2.5 <small>µg/m³</small></h3><div class="graphe"><canvas id="graphe-ref-pm25"></canvas></div><p class="ref-ecart" id="ref-ecart-pm25"></p></div>
@@ -1137,6 +1140,9 @@ document.getElementById("csv").addEventListener("click", exporterCsv);
 // Notre serveur moyenne aussi sur 15 min (freq=15m), mais date chaque moyenne de la FIN de l'intervalle
 // (9:30 pour 9 h 15–9 h 30) : on recule donc nos points de 15 min pour comparer le même quart d'heure des deux côtés.
 const REF = { station: "FR03043", nom: "Marseille-Longchamp" };
+// Capteur2000 est installé à côté de la station de Longchamp depuis le mardi 1er décembre 2026 à 14 h 08 (heure de Paris).
+// Avant, les deux capteurs n'étaient pas au même endroit : la comparaison n'a pas de sens et n'est pas affichée.
+const DEBUT_COLOCATION = Date.parse("2026-12-01T14:08:00+01:00");
 const HEURE = 3600e3, PAS_REF = 15 * 60e3;   // pas commun : 15 minutes
 const isoAtmo = t => new Date(t).toISOString().slice(0, 19) + "+0000";
 const CHAMPS_REF = ["pm1", "pm25", "pm10", "temp"];
@@ -1183,7 +1189,17 @@ async function chargerNosMoyennes15min(debut, fin) {
 async function majReference() {
   const num = ++requeteRef, note = document.getElementById("ref-note");
   if (typeof Chart === "undefined") return;
-  const debut = Math.floor(FEN.debut / PAS_REF) * PAS_REF, fin = FEN.fin;   // quarts d'heure pleins
+  // Début = le plus tard entre le début de la période et l'installation à Longchamp,
+  // arrondi au quart d'heure SUIVANT pour ne garder que des quarts d'heure entièrement côte à côte.
+  const debut = Math.ceil(Math.max(FEN.debut, DEBUT_COLOCATION) / PAS_REF) * PAS_REF, fin = FEN.fin;
+  if (fin <= debut) {                            // période entièrement avant l'installation
+    CHAMPS_REF.forEach(c => {
+      document.getElementById("ref-bloc-" + c).hidden = true;
+      if (graphes["graphe-ref-" + c]) { graphes["graphe-ref-" + c].destroy(); delete graphes["graphe-ref-" + c]; }
+    });
+    note.textContent = "Cette période est antérieure à l'installation à Longchamp : aucune comparaison possible. Choisissez une période plus récente.";
+    return;
+  }
   let ref, nous;
   try {
     [ref, nous] = await Promise.all([chargerReference(debut, fin), chargerNosMoyennes15min(debut, fin)]);
@@ -1195,6 +1211,12 @@ async function majReference() {
     return;
   }
   if (num !== requeteRef) return;
+  // Graduations adaptées à la durée réellement comparée (souvent plus courte que la période choisie)
+  const duree = fin - debut, H2 = { hour: "2-digit", minute: "2-digit" };
+  const axeRef = {
+    pas: [1, 2, 3, 4, 6, 12, 24, 48].map(h => h * HEURE).find(n => duree / n <= 8) || 7 * 24 * HEURE,
+    format: duree <= 20 * HEURE ? H2 : duree <= 8 * 24 * HEURE ? { weekday: "short", ...H2 } : { day: "2-digit", month: "2-digit" },
+  };
   let affiches = 0;
   for (const c of CHAMPS_REF) {
     const bloc = document.getElementById("ref-bloc-" + c), id = "graphe-ref-" + c, u = UNITE_REF[c];
@@ -1227,9 +1249,9 @@ async function majReference() {
         scales: {
           x: {
             type: "linear", min: debut, max: fin, grid: { display: false },
-            ticks: { color: texte, maxRotation: 0, callback: v => new Date(v).toLocaleString("fr-FR", FEN.formatAxe) },
+            ticks: { color: texte, maxRotation: 0, callback: v => new Date(v).toLocaleString("fr-FR", axeRef.format) },
             afterBuildTicks(axe) {
-              const pasAxe = Math.max(FEN.pasAxe, HEURE), dec = -new Date().getTimezoneOffset() * 60e3, ticks = [];
+              const pasAxe = axeRef.pas, dec = -new Date().getTimezoneOffset() * 60e3, ticks = [];
               for (let t = Math.ceil((axe.min + dec) / pasAxe) * pasAxe - dec; t <= axe.max; t += pasAxe) ticks.push({ value: t });
               axe.ticks = ticks;
             },
